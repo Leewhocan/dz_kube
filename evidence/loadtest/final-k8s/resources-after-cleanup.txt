@@ -1,0 +1,3 @@
+NAME                                READY   STATUS        RESTARTS      AGE
+pod/locust-worker-fff694547-2tkx9   1/1     Terminating   1 (22s ago)   5m45s
+pod/locust-worker-fff694547-n4llk   1/1     Terminating   1 (22s ago)   5m45s

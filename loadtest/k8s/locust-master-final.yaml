@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: locust-master
+  namespace: loadtest
+  labels:
+    app: locust
+    role: master
+    app.kubernetes.io/part-of: highload-go
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 10
+  containers:
+    - name: master
+      image: locustio/locust:2.48.0
+      imagePullPolicy: IfNotPresent
+      command: ["locust"]
+      args:
+        - "-f"
+        - "/mnt/locust/locustfile.py"
+        - "--master"
+        - "--master-bind-host"
+        - "0.0.0.0"
+        - "--master-bind-port"
+        - "5557"
+        - "--headless"
+        - "--expect-workers"
+        - "2"
+        - "--expect-workers-max-wait"
+        - "90"
+        - "--host"
+        - "http://ingress-nginx-controller.ingress-nginx.svc.cluster.local"
+        - "-u"
+        - "150"
+        - "-r"
+        - "20"
+        - "--run-time"
+        - "5m"
+        - "--csv"
+        - "/tmp/results/final"
+        - "--csv-full-history"
+        - "--html"
+        - "/tmp/results/final.html"
+        - "--only-summary"
+        - "--loglevel"
+        - "INFO"
+      volumeMounts:
+        - name: locustfile
+          mountPath: /mnt/locust
+          readOnly: true
+        - name: results
+          mountPath: /tmp/results
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: "1"
+          memory: 512Mi
+    - name: results
+      image: busybox:1.36
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: results
+          mountPath: /tmp/results
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 64Mi
+  volumes:
+    - name: locustfile
+      configMap:
+        name: locustfile
+    - name: results
+      emptyDir: {}

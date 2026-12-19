@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: locust-worker
+  namespace: loadtest
+  labels:
+    app: locust
+    role: worker
+    app.kubernetes.io/part-of: highload-go
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: locust
+      role: worker
+  template:
+    metadata:
+      labels:
+        app: locust
+        role: worker
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: worker
+          image: locustio/locust:2.48.0
+          imagePullPolicy: IfNotPresent
+          command: ["locust"]
+          args:
+            - "-f"
+            - "/mnt/locust/locustfile.py"
+            - "--worker"
+            - "--master-host"
+            - "locust-master"
+            - "--master-port"
+            - "5557"
+            - "--loglevel"
+            - "INFO"
+          volumeMounts:
+            - name: locustfile
+              mountPath: /mnt/locust
+              readOnly: true
+          resources:
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+      volumes:
+        - name: locustfile
+          configMap:
+            name: locustfile

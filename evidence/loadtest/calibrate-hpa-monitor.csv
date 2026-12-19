@@ -1,0 +1,14 @@
+timestamp,hpa_current_replicas,hpa_desired_replicas,hpa_min,hpa_max,cpu_current_pct,cpu_target_pct,scaling_active,ready_go_pods,total_go_pods,total_restarts,top_go_cpu_m_total,top_go_pods
+2026-12-19T16:43:01.075+03:00,2,2,2,5,7,,True:ValidMetricFound,2,2,0,3,go-service-66b9777cbb-4djsj=1m go-service-66b9777cbb-mfvst=2m
+2026-12-19T16:43:06.133+03:00,2,2,2,5,7,,True:ValidMetricFound,2,2,0,3,go-service-66b9777cbb-4djsj=1m go-service-66b9777cbb-mfvst=2m
+2026-12-19T16:43:11.140+03:00,2,2,2,5,7,,True:ValidMetricFound,2,2,0,3,go-service-66b9777cbb-4djsj=1m go-service-66b9777cbb-mfvst=2m
+2026-12-19T16:43:16.123+03:00,2,2,2,5,7,,True:ValidMetricFound,2,2,0,50,go-service-66b9777cbb-4djsj=30m go-service-66b9777cbb-mfvst=20m
+2026-12-19T16:43:21.143+03:00,2,4,2,5,125,,True:ValidMetricFound,4,4,0,50,go-service-66b9777cbb-4djsj=30m go-service-66b9777cbb-mfvst=20m
+2026-12-19T16:43:26.122+03:00,2,4,2,5,125,,True:ValidMetricFound,4,4,0,50,go-service-66b9777cbb-4djsj=30m go-service-66b9777cbb-mfvst=20m
+2026-12-19T16:43:31.121+03:00,2,4,2,5,125,,True:ValidMetricFound,4,4,0,243,go-service-66b9777cbb-4djsj=75m go-service-66b9777cbb-mfvst=80m go-service-66b9777cbb-tq7kk=44m go-service-66b9777cbb-vc82p=44m
+2026-12-19T16:43:36.145+03:00,4,4,2,5,387,,True:ValidMetricFound,4,4,0,243,go-service-66b9777cbb-4djsj=75m go-service-66b9777cbb-mfvst=80m go-service-66b9777cbb-tq7kk=44m go-service-66b9777cbb-vc82p=44m
+2026-12-19T16:43:41.133+03:00,4,4,2,5,387,,True:ValidMetricFound,4,4,0,243,go-service-66b9777cbb-4djsj=75m go-service-66b9777cbb-mfvst=80m go-service-66b9777cbb-tq7kk=44m go-service-66b9777cbb-vc82p=44m
+2026-12-19T16:43:46.135+03:00,4,4,2,5,387,,True:ValidMetricFound,4,4,0,232,go-service-66b9777cbb-4djsj=62m go-service-66b9777cbb-mfvst=63m go-service-66b9777cbb-tq7kk=45m go-service-66b9777cbb-vc82p=62m
+2026-12-19T16:43:51.132+03:00,4,5,2,5,311,,True:ValidMetricFound,5,5,0,232,go-service-66b9777cbb-4djsj=62m go-service-66b9777cbb-mfvst=63m go-service-66b9777cbb-tq7kk=45m go-service-66b9777cbb-vc82p=62m
+2026-12-19T16:43:56.124+03:00,4,5,2,5,311,,True:ValidMetricFound,5,5,0,232,go-service-66b9777cbb-4djsj=62m go-service-66b9777cbb-mfvst=63m go-service-66b9777cbb-tq7kk=45m go-service-66b9777cbb-vc82p=62m
+2026-12-19T16:44:01.131+03:00,4,5,2,5,311,,True:ValidMetricFound,5,5,0,267,go-service-66b9777cbb-4djsj=57m go-service-66b9777cbb-lxs46=36m go-service-66b9777cbb-mfvst=58m go-service-66b9777cbb-tq7kk=59m go-service-66b9777cbb-vc82p=57m

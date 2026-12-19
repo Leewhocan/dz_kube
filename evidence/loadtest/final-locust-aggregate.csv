@@ -1,0 +1,19 @@
+metric,value
+requests_total,556410
+failures_total,0
+failure_rate_pct,0.0
+rps_aggregated,1854.7901089663196
+rps_ingest,1669.2844301074445
+rps_analyze,185.50567885887514
+median_ms,10.0
+average_ms,10.217569786438762
+p95_ms,16.0
+p99_ms,21.0
+ingest_p95_ms,16.0
+analyze_p95_ms,16.0
+ingest_requests,500761
+analyze_requests,55649
+duration_seconds,300.0
+users,150
+workers,2
+target,http://ingress-nginx-controller.ingress-nginx.svc.cluster.local (through NGINX Ingress)

@@ -1,0 +1,10 @@
+NAME                                READY   STATUS     RESTARTS     AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+pod/locust-master                   1/2     NotReady   0            5m23s   10.42.0.23   highload-k3s   <none>           <none>
+pod/locust-worker-fff694547-2tkx9   1/1     Running    1 (9s ago)   5m32s   10.42.0.21   highload-k3s   <none>           <none>
+pod/locust-worker-fff694547-n4llk   1/1     Running    1 (9s ago)   5m32s   10.42.0.22   highload-k3s   <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/locust-master   ClusterIP   10.43.90.168   <none>        5557/TCP   8m15s   app=locust,role=master
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                   SELECTOR
+deployment.apps/locust-worker   2/2     2            2           5m32s   worker       locustio/locust:2.48.0   app=locust,role=worker

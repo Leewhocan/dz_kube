@@ -1,0 +1,7 @@
+NAME                          CPU(cores)   MEMORY(bytes)   
+go-service-66b9777cbb-4djsj   57m          11Mi            
+go-service-66b9777cbb-lxs46   36m          10Mi            
+go-service-66b9777cbb-mfvst   58m          10Mi            
+go-service-66b9777cbb-tq7kk   59m          10Mi            
+go-service-66b9777cbb-vc82p   57m          9Mi             
+redis-master-0                18m          5Mi             

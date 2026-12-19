@@ -1,0 +1,117 @@
+{
+    "apiVersion": "autoscaling/v2",
+    "kind": "HorizontalPodAutoscaler",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling/v2\",\"kind\":\"HorizontalPodAutoscaler\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/name\":\"go-service\",\"app.kubernetes.io/part-of\":\"highload-go\"},\"name\":\"go-service\",\"namespace\":\"highload\"},\"spec\":{\"behavior\":{\"scaleDown\":{\"policies\":[{\"periodSeconds\":60,\"type\":\"Percent\",\"value\":50}],\"selectPolicy\":\"Max\",\"stabilizationWindowSeconds\":300},\"scaleUp\":{\"policies\":[{\"periodSeconds\":30,\"type\":\"Percent\",\"value\":100},{\"periodSeconds\":30,\"type\":\"Pods\",\"value\":2}],\"selectPolicy\":\"Max\",\"stabilizationWindowSeconds\":0}},\"maxReplicas\":5,\"metrics\":[{\"resource\":{\"name\":\"cpu\",\"target\":{\"averageUtilization\":70,\"type\":\"Utilization\"}},\"type\":\"Resource\"}],\"minReplicas\":2,\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"go-service\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-19T13:51:31Z",
+        "generation": 1,
+        "labels": {
+            "app.kubernetes.io/name": "go-service",
+            "app.kubernetes.io/part-of": "highload-go"
+        },
+        "name": "go-service",
+        "namespace": "highload",
+        "resourceVersion": "2046",
+        "uid": "0c7280eb-21da-4fcd-a7d1-bb6cb6513af1"
+    },
+    "spec": {
+        "behavior": {
+            "scaleDown": {
+                "policies": [
+                    {
+                        "periodSeconds": 60,
+                        "type": "Percent",
+                        "value": 50
+                    }
+                ],
+                "selectPolicy": "Max",
+                "stabilizationWindowSeconds": 300
+            },
+            "scaleUp": {
+                "policies": [
+                    {
+                        "periodSeconds": 30,
+                        "type": "Percent",
+                        "value": 100
+                    },
+                    {
+                        "periodSeconds": 30,
+                        "type": "Pods",
+                        "value": 2
+                    }
+                ],
+                "selectPolicy": "Max",
+                "stabilizationWindowSeconds": 0
+            }
+        },
+        "maxReplicas": 5,
+        "metrics": [
+            {
+                "resource": {
+                    "name": "cpu",
+                    "target": {
+                        "averageUtilization": 70,
+                        "type": "Utilization"
+                    }
+                },
+                "type": "Resource"
+            }
+        ],
+        "minReplicas": 2,
+        "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "go-service"
+        }
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-19T13:51:31Z",
+                "message": "recommended size matches current size",
+                "reason": "ReadyForNewScale",
+                "status": "True",
+                "type": "AbleToScale"
+            },
+            {
+                "lastTransitionTime": "2026-12-19T13:51:31Z",
+                "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+                "reason": "ValidMetricFound",
+                "status": "True",
+                "type": "ScalingActive"
+            },
+            {
+                "lastTransitionTime": "2026-12-19T13:52:33Z",
+                "message": "the desired replica count is more than the maximum replica count",
+                "reason": "TooManyReplicas",
+                "status": "True",
+                "type": "ScalingLimited"
+            },
+            {
+                "lastTransitionTime": "2026-12-19T13:52:33Z",
+                "message": "the HPA controller did not scale the workload to zero",
+                "reason": "NotScaledToZero",
+                "status": "False",
+                "type": "ScaledToZero"
+            }
+        ],
+        "currentMetrics": [
+            {
+                "resource": {
+                    "current": {
+                        "averageUtilization": 428,
+                        "averageValue": "85m"
+                    },
+                    "name": "cpu"
+                },
+                "type": "Resource"
+            }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-19T13:53:03Z",
+        "observedGeneration": 1
+    }
+}

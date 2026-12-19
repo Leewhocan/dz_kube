@@ -1,0 +1,2 @@
+NAME         REFERENCE               TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+go-service   Deployment/go-service   cpu: 150%/70%   2         5         5          7m55s

@@ -1,0 +1,55 @@
+LAST SEEN   TYPE      REASON                         OBJECT                               MESSAGE
+17s         Normal    Scheduled                      pod/go-service-66b9777cbb-lxs46      Successfully assigned highload/go-service-66b9777cbb-lxs46 to highload-k3s
+6m18s       Normal    Scheduled                      pod/redis-master-0                   Successfully assigned highload/redis-master-0 to highload-k3s
+3m13s       Normal    Scheduled                      pod/go-service-66b9777cbb-mfvst      Successfully assigned highload/go-service-66b9777cbb-mfvst to highload-k3s
+47s         Normal    Scheduled                      pod/go-service-66b9777cbb-tq7kk      Successfully assigned highload/go-service-66b9777cbb-tq7kk to highload-k3s
+4m2s        Normal    Scheduled                      pod/go-service-66b9777cbb-g22bc      Successfully assigned highload/go-service-66b9777cbb-g22bc to highload-k3s
+4m2s        Normal    Scheduled                      pod/go-service-66b9777cbb-zx827      Successfully assigned highload/go-service-66b9777cbb-zx827 to highload-k3s
+3m13s       Normal    Scheduled                      pod/go-service-66b9777cbb-4djsj      Successfully assigned highload/go-service-66b9777cbb-4djsj to highload-k3s
+47s         Normal    Scheduled                      pod/go-service-66b9777cbb-vc82p      Successfully assigned highload/go-service-66b9777cbb-vc82p to highload-k3s
+6m18s       Normal    SuccessfulCreate               statefulset/redis-master             Create Pod redis-master-0 in StatefulSet redis-master successful
+6m18s       Normal    Pulling                        pod/redis-master-0                   Pulling image "docker.io/bitnami/redis:latest"
+6m18s       Normal    NoPods                         poddisruptionbudget/redis-master     No matching pods found
+6m10s       Normal    Created                        pod/redis-master-0                   Container created
+6m10s       Normal    Pulled                         pod/redis-master-0                   Successfully pulled image "docker.io/bitnami/redis:latest" in 7.465s (7.465s including waiting). Image size: 49908245 bytes.
+6m10s       Normal    Started                        pod/redis-master-0                   Container started
+4m3s        Normal    Pulled                         pod/go-service-66b9777cbb-g22bc      Container image "go-service:local" already present on machine and can be accessed by the pod
+4m3s        Normal    ScalingReplicaSet              deployment/go-service                Scaled up replica set go-service-66b9777cbb from 0 to 2
+4m3s        Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-g22bc
+4m3s        Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-zx827
+4m3s        Normal    Created                        pod/go-service-66b9777cbb-zx827      Container created
+4m3s        Normal    Created                        pod/go-service-66b9777cbb-g22bc      Container created
+4m3s        Normal    Pulled                         pod/go-service-66b9777cbb-zx827      Container image "go-service:local" already present on machine and can be accessed by the pod
+4m2s        Normal    Started                        pod/go-service-66b9777cbb-g22bc      Container started
+4m2s        Normal    Started                        pod/go-service-66b9777cbb-zx827      Container started
+3m14s       Normal    Pulled                         pod/go-service-66b9777cbb-mfvst      Container image "go-service:local" already present on machine and can be accessed by the pod
+3m14s       Normal    Created                        pod/go-service-66b9777cbb-mfvst      Container created
+3m14s       Normal    Pulled                         pod/go-service-66b9777cbb-4djsj      Container image "go-service:local" already present on machine and can be accessed by the pod
+3m14s       Normal    Created                        pod/go-service-66b9777cbb-4djsj      Container created
+3m14s       Normal    Started                        pod/go-service-66b9777cbb-4djsj      Container started
+3m14s       Normal    Killing                        pod/go-service-66b9777cbb-g22bc      Stopping container go-service
+3m14s       Normal    Killing                        pod/go-service-66b9777cbb-zx827      Stopping container go-service
+3m14s       Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-4djsj
+3m14s       Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-mfvst
+3m13s       Normal    Started                        pod/go-service-66b9777cbb-mfvst      Container started
+3m9s        Normal    Sync                           ingress/go-service                   Scheduled for sync
+3m3s        Warning   FailedGetResourceMetric        horizontalpodautoscaler/go-service   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+3m3s        Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/go-service   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+2m48s       Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/go-service   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+2m48s       Warning   FailedGetResourceMetric        horizontalpodautoscaler/go-service   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+48s         Normal    SuccessfulRescale              horizontalpodautoscaler/go-service   New size: 4; reason: cpu resource utilization (percentage of request) above target
+48s         Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-tq7kk
+48s         Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-vc82p
+48s         Normal    ScalingReplicaSet              deployment/go-service                Scaled up replica set go-service-66b9777cbb from 2 to 4
+47s         Normal    Created                        pod/go-service-66b9777cbb-tq7kk      Container created
+47s         Normal    Pulled                         pod/go-service-66b9777cbb-tq7kk      Container image "go-service:local" already present on machine and can be accessed by the pod
+47s         Normal    Started                        pod/go-service-66b9777cbb-vc82p      Container started
+47s         Normal    Created                        pod/go-service-66b9777cbb-vc82p      Container created
+47s         Normal    Pulled                         pod/go-service-66b9777cbb-vc82p      Container image "go-service:local" already present on machine and can be accessed by the pod
+47s         Normal    Started                        pod/go-service-66b9777cbb-tq7kk      Container started
+18s         Normal    SuccessfulRescale              horizontalpodautoscaler/go-service   New size: 5; reason: cpu resource utilization (percentage of request) above target
+18s         Normal    ScalingReplicaSet              deployment/go-service                Scaled up replica set go-service-66b9777cbb from 4 to 5
+17s         Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-lxs46
+17s         Normal    Pulled                         pod/go-service-66b9777cbb-lxs46      Container image "go-service:local" already present on machine and can be accessed by the pod
+17s         Normal    Created                        pod/go-service-66b9777cbb-lxs46      Container created
+17s         Normal    Started                        pod/go-service-66b9777cbb-lxs46      Container started

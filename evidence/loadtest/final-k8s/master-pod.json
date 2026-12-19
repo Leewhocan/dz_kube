@@ -1,0 +1,385 @@
+{
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"locust\",\"app.kubernetes.io/part-of\":\"highload-go\",\"role\":\"master\"},\"name\":\"locust-master\",\"namespace\":\"loadtest\"},\"spec\":{\"containers\":[{\"args\":[\"-f\",\"/mnt/locust/locustfile.py\",\"--master\",\"--master-bind-host\",\"0.0.0.0\",\"--master-bind-port\",\"5557\",\"--headless\",\"--expect-workers\",\"2\",\"--expect-workers-max-wait\",\"90\",\"--host\",\"http://ingress-nginx-controller.ingress-nginx.svc.cluster.local\",\"-u\",\"150\",\"-r\",\"20\",\"--run-time\",\"5m\",\"--csv\",\"/tmp/results/final\",\"--csv-full-history\",\"--html\",\"/tmp/results/final.html\",\"--only-summary\",\"--loglevel\",\"INFO\"],\"command\":[\"locust\"],\"image\":\"locustio/locust:2.48.0\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"master\",\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"128Mi\"}},\"volumeMounts\":[{\"mountPath\":\"/mnt/locust\",\"name\":\"locustfile\",\"readOnly\":true},{\"mountPath\":\"/tmp/results\",\"name\":\"results\"}]},{\"command\":[\"sh\",\"-c\",\"sleep 3600\"],\"image\":\"busybox:1.36\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"results\",\"resources\":{\"limits\":{\"cpu\":\"50m\",\"memory\":\"64Mi\"},\"requests\":{\"cpu\":\"10m\",\"memory\":\"16Mi\"}},\"volumeMounts\":[{\"mountPath\":\"/tmp/results\",\"name\":\"results\"}]}],\"restartPolicy\":\"Never\",\"terminationGracePeriodSeconds\":10,\"volumes\":[{\"configMap\":{\"name\":\"locustfile\"},\"name\":\"locustfile\"},{\"emptyDir\":{},\"name\":\"results\"}]}}\n"
+        },
+        "creationTimestamp": "2026-12-19T13:52:04Z",
+        "generation": 1,
+        "labels": {
+            "app": "locust",
+            "app.kubernetes.io/part-of": "highload-go",
+            "role": "master"
+        },
+        "name": "locust-master",
+        "namespace": "loadtest",
+        "resourceVersion": "2065",
+        "uid": "64bdf24d-add9-4668-8ee4-bf7a6ad2b3e3"
+    },
+    "spec": {
+        "containers": [
+            {
+                "args": [
+                    "-f",
+                    "/mnt/locust/locustfile.py",
+                    "--master",
+                    "--master-bind-host",
+                    "0.0.0.0",
+                    "--master-bind-port",
+                    "5557",
+                    "--headless",
+                    "--expect-workers",
+                    "2",
+                    "--expect-workers-max-wait",
+                    "90",
+                    "--host",
+                    "http://ingress-nginx-controller.ingress-nginx.svc.cluster.local",
+                    "-u",
+                    "150",
+                    "-r",
+                    "20",
+                    "--run-time",
+                    "5m",
+                    "--csv",
+                    "/tmp/results/final",
+                    "--csv-full-history",
+                    "--html",
+                    "/tmp/results/final.html",
+                    "--only-summary",
+                    "--loglevel",
+                    "INFO"
+                ],
+                "command": [
+                    "locust"
+                ],
+                "image": "locustio/locust:2.48.0",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "master",
+                "resources": {
+                    "limits": {
+                        "cpu": "1",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "100m",
+                        "memory": "128Mi"
+                    }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                    {
+                        "mountPath": "/mnt/locust",
+                        "name": "locustfile",
+                        "readOnly": true
+                    },
+                    {
+                        "mountPath": "/tmp/results",
+                        "name": "results"
+                    },
+                    {
+                        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                        "name": "kube-api-access-gzpjl",
+                        "readOnly": true
+                    }
+                ]
+            },
+            {
+                "command": [
+                    "sh",
+                    "-c",
+                    "sleep 3600"
+                ],
+                "image": "busybox:1.36",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "results",
+                "resources": {
+                    "limits": {
+                        "cpu": "50m",
+                        "memory": "64Mi"
+                    },
+                    "requests": {
+                        "cpu": "10m",
+                        "memory": "16Mi"
+                    }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                    {
+                        "mountPath": "/tmp/results",
+                        "name": "results"
+                    },
+                    {
+                        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                        "name": "kube-api-access-gzpjl",
+                        "readOnly": true
+                    }
+                ]
+            }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "highload-k3s",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Never",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+            {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/not-ready",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+            },
+            {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/unreachable",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+            }
+        ],
+        "volumes": [
+            {
+                "configMap": {
+                    "defaultMode": 420,
+                    "name": "locustfile"
+                },
+                "name": "locustfile"
+            },
+            {
+                "emptyDir": {},
+                "name": "results"
+            },
+            {
+                "name": "kube-api-access-gzpjl",
+                "projected": {
+                    "defaultMode": 420,
+                    "sources": [
+                        {
+                            "serviceAccountToken": {
+                                "expirationSeconds": 3607,
+                                "path": "token"
+                            }
+                        },
+                        {
+                            "configMap": {
+                                "items": [
+                                    {
+                                        "key": "ca.crt",
+                                        "path": "ca.crt"
+                                    }
+                                ],
+                                "name": "kube-root-ca.crt"
+                            }
+                        },
+                        {
+                            "downwardAPI": {
+                                "items": [
+                                    {
+                                        "fieldRef": {
+                                            "apiVersion": "v1",
+                                            "fieldPath": "metadata.namespace"
+                                        },
+                                        "path": "namespace"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "status": {
+        "allocatedResources": {
+            "cpu": "110m",
+            "memory": "144Mi"
+        },
+        "conditions": [
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-12-19T13:52:05Z",
+                "observedGeneration": 1,
+                "status": "True",
+                "type": "PodReadyToStartContainers"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-12-19T13:52:04Z",
+                "observedGeneration": 1,
+                "status": "True",
+                "type": "Initialized"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-12-19T13:57:20Z",
+                "message": "containers with unready status: [master]",
+                "observedGeneration": 1,
+                "reason": "ContainersNotReady",
+                "status": "False",
+                "type": "Ready"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-12-19T13:57:20Z",
+                "message": "containers with unready status: [master]",
+                "observedGeneration": 1,
+                "reason": "ContainersNotReady",
+                "status": "False",
+                "type": "ContainersReady"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-12-19T13:52:04Z",
+                "observedGeneration": 1,
+                "status": "True",
+                "type": "PodScheduled"
+            }
+        ],
+        "containerStatuses": [
+            {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "containerID": "containerd://73b01998b2efc667363882c9544152c7c222c0ed7e7121600bf65b1fad0460b3",
+                "image": "docker.io/locustio/locust:2.48.0",
+                "imageID": "docker.io/locustio/locust@sha256:9dd87640cce4fb863828f2a0c743edc8165ad5e13a1690f7ba2a71fc4c9e1081",
+                "lastState": {},
+                "name": "master",
+                "ready": false,
+                "resources": {
+                    "limits": {
+                        "cpu": "1",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "100m",
+                        "memory": "128Mi"
+                    }
+                },
+                "restartCount": 0,
+                "started": false,
+                "state": {
+                    "terminated": {
+                        "containerID": "containerd://73b01998b2efc667363882c9544152c7c222c0ed7e7121600bf65b1fad0460b3",
+                        "exitCode": 0,
+                        "finishedAt": "2026-12-19T13:57:19Z",
+                        "reason": "Completed",
+                        "startedAt": "2026-12-19T13:52:05Z"
+                    }
+                },
+                "user": {
+                    "linux": {
+                        "gid": 1000,
+                        "supplementalGroups": [
+                            1000
+                        ],
+                        "uid": 1000
+                    }
+                },
+                "volumeMounts": [
+                    {
+                        "mountPath": "/mnt/locust",
+                        "name": "locustfile",
+                        "readOnly": true,
+                        "recursiveReadOnly": "Disabled"
+                    },
+                    {
+                        "mountPath": "/tmp/results",
+                        "name": "results"
+                    },
+                    {
+                        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                        "name": "kube-api-access-gzpjl",
+                        "readOnly": true,
+                        "recursiveReadOnly": "Disabled"
+                    }
+                ]
+            },
+            {
+                "allocatedResources": {
+                    "cpu": "10m",
+                    "memory": "16Mi"
+                },
+                "containerID": "containerd://9e40fc00e1b5880bdc85c25fc9147971e2a695c534a792d86f0d5319e55bae21",
+                "image": "docker.io/library/busybox:1.36",
+                "imageID": "docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662",
+                "lastState": {},
+                "name": "results",
+                "ready": true,
+                "resources": {
+                    "limits": {
+                        "cpu": "50m",
+                        "memory": "64Mi"
+                    },
+                    "requests": {
+                        "cpu": "10m",
+                        "memory": "16Mi"
+                    }
+                },
+                "restartCount": 0,
+                "started": true,
+                "state": {
+                    "running": {
+                        "startedAt": "2026-12-19T13:52:05Z"
+                    }
+                },
+                "user": {
+                    "linux": {
+                        "gid": 0,
+                        "supplementalGroups": [
+                            0,
+                            10
+                        ],
+                        "uid": 0
+                    }
+                },
+                "volumeMounts": [
+                    {
+                        "mountPath": "/tmp/results",
+                        "name": "results"
+                    },
+                    {
+                        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                        "name": "kube-api-access-gzpjl",
+                        "readOnly": true,
+                        "recursiveReadOnly": "Disabled"
+                    }
+                ]
+            }
+        ],
+        "hostIP": "172.17.0.2",
+        "hostIPs": [
+            {
+                "ip": "172.17.0.2"
+            }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.42.0.23",
+        "podIPs": [
+            {
+                "ip": "10.42.0.23"
+            }
+        ],
+        "qosClass": "Burstable",
+        "resources": {
+            "limits": {
+                "cpu": "1050m",
+                "memory": "576Mi"
+            },
+            "requests": {
+                "cpu": "104m",
+                "memory": "144Mi"
+            }
+        },
+        "startTime": "2026-12-19T13:52:04Z"
+    }
+}

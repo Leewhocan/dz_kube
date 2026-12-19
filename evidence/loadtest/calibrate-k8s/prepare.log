@@ -1,0 +1,13 @@
+Waiting for deployment "locust-worker" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "locust-worker" rollout to finish: 1 of 2 updated replicas are available...
+deployment "locust-worker" successfully rolled out
+
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+pod/locust-worker-fff694547-cbp5h   1/1     Running   0          18s   10.42.0.18   highload-k3s   <none>           <none>
+pod/locust-worker-fff694547-rb7cp   1/1     Running   0          18s   10.42.0.19   highload-k3s   <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/locust-master   ClusterIP   10.43.90.168   <none>        5557/TCP   17s   app=locust,role=master
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                   SELECTOR
+deployment.apps/locust-worker   2/2     2            2           18s   worker       locustio/locust:2.48.0   app=locust,role=worker

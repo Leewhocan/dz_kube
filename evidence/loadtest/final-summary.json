@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-19T14:00:31.213335+00:00",
+  "locust": {
+    "requests_total": 556410,
+    "failures_total": 0,
+    "failure_rate_pct": 0.0,
+    "rps_aggregated": 1854.7901089663196,
+    "rps_ingest": 1669.2844301074445,
+    "rps_analyze": 185.50567885887514,
+    "median_ms": 10.0,
+    "average_ms": 10.217569786438762,
+    "p95_ms": 16.0,
+    "p99_ms": 21.0,
+    "ingest_p95_ms": 16.0,
+    "analyze_p95_ms": 16.0,
+    "ingest_requests": 500761,
+    "analyze_requests": 55649,
+    "duration_seconds": 300.0,
+    "users": 150,
+    "workers": 2,
+    "target": "http://ingress-nginx-controller.ingress-nginx.svc.cluster.local (through NGINX Ingress)"
+  },
+  "hpa": {
+    "initial_ready_pods": 2,
+    "first_ready_ge_4": {
+      "at": "2026-12-19T16:52:36.782+03:00",
+      "ready": "4"
+    },
+    "first_ready_ge_5": {
+      "at": "2026-12-19T16:53:06.789+03:00",
+      "ready": "5"
+    },
+    "first_desired_ge_4": {
+      "at": "2026-12-19T16:52:36.782+03:00",
+      "desired": "4"
+    },
+    "first_desired_ge_5": {
+      "at": "2026-12-19T16:53:06.789+03:00",
+      "desired": "5"
+    },
+    "peak_ready_pods": 5,
+    "peak_cpu_utilization_pct_of_request": 513.0,
+    "target_utilization_pct": 70,
+    "monitor_start": "2026-12-19T16:51:56.732+03:00",
+    "monitor_end": "2026-12-19T16:57:16.787+03:00",
+    "rows": 65
+  },
+  "server_side": {
+    "p50_ms": 0.5002,
+    "p95_ms": 0.9503,
+    "p99_ms": 0.9904,
+    "mean_ms": 0.0472,
+    "rps_prometheus_avg": 1705.2751,
+    "rps_prometheus_max": 1879.2002,
+    "replicas_prometheus_min": 2,
+    "replicas_prometheus_max": 5,
+    "anomalies_per_min_avg": 1839.5874,
+    "descriptions": "Prometheus server-side latency histogram over the load window 13:52:30-13:57:00 UTC; not the Locust end-to-end latency."
+  },
+  "alert": {
+    "alertmanager_alerts": [
+      {
+        "alertname": "HighAnomalyRate",
+        "state": "active",
+        "startsAt": "2026-12-19T13:52:51.381Z",
+        "endsAt": "2026-12-19T14:01:51.381Z"
+      }
+    ],
+    "prometheus_alerts": [
+      {
+        "alertname": "HighAnomalyRate",
+        "state": "firing",
+        "activeAt": "2026-12-19T13:52:21.38167209Z",
+        "value": "3.403883918830461e+02"
+      }
+    ]
+  }
+}

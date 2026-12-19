@@ -1,0 +1,14 @@
+tag=calibrate
+started_at=2026-12-19T16:43:00.702+03:00
+target=http://localhost:8080
+users=150
+spawn_rate=20
+run_time=1m
+run_seconds=60
+python=C:\Users\Никитос\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+locustfile=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\locustfile.py
+csv_prefix=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\calibrate
+html=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\calibrate.html
+kubeconfig=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\tools\kubeconfig-k3s\configfinished_at=2026-12-19T16:44:04.610+03:00
+locust_exit=0
+locust_elapsed_seconds=60.8

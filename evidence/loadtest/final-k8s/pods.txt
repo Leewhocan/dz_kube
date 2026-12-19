@@ -1,0 +1,7 @@
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+go-service-66b9777cbb-2kpwg   1/1     Running   0          4m23s   10.42.0.26   highload-k3s   <none>           <none>
+go-service-66b9777cbb-4djsj   1/1     Running   0          16m     10.42.0.13   highload-k3s   <none>           <none>
+go-service-66b9777cbb-4gg27   1/1     Running   0          4m53s   10.42.0.25   highload-k3s   <none>           <none>
+go-service-66b9777cbb-mfvst   1/1     Running   0          16m     10.42.0.14   highload-k3s   <none>           <none>
+go-service-66b9777cbb-zfhcl   1/1     Running   0          4m53s   10.42.0.24   highload-k3s   <none>           <none>
+redis-master-0                1/1     Running   0          19m     10.42.0.7    highload-k3s   <none>           <none>

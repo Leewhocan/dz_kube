@@ -1,0 +1,14 @@
+tag=ingressprobe
+started_at=2026-12-19T16:45:15.755+03:00
+target=http://localhost:8080
+users=150
+spawn_rate=20
+run_time=40s
+run_seconds=40
+python=C:\Users\Никитос\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+locustfile=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\locustfile.py
+csv_prefix=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\ingressprobe
+html=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\ingressprobe.html
+kubeconfig=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\tools\kubeconfig-k3s\configfinished_at=2026-12-19T16:46:00.143+03:00
+locust_exit=0
+locust_elapsed_seconds=41.3

@@ -1,0 +1,15 @@
+tag=distributed-before
+started_at=2026-12-19T16:46:44.439+03:00
+target=http://localhost:8080
+users=150
+spawn_rate=20
+run_time=1m
+run_seconds=60
+workers=2
+python=C:\Users\Никитос\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+locustfile=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\locustfile.py
+csv_prefix=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\distributed-before
+html=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\loadtest\results\distributed-before.html
+kubeconfig=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\tools\kubeconfig-k3s\configfinished_at=2026-12-19T16:47:57.513+03:00
+locust_exit=
+locust_elapsed_seconds=66.9
