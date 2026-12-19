@@ -1,0 +1,7 @@
+{"time":"2026-12-19T13:21:33.119275302Z","level":"INFO","msg":"service started","window_size":50,"z_threshold":2,"min_samples":10,"redis_addr":"redis:6379","cache_enabled":true,"cache_events":50,"instance":"docker-compose","version":"1.0.0","pprof_enabled":true}
+{"time":"2026-12-19T13:21:33.119341763Z","level":"INFO","msg":"http server listening","addr":":8080","version":"1.0.0"}
+{"time":"2026-12-19T13:21:33.119377218Z","level":"INFO","msg":"pprof server listening","addr":":6060"}
+{"time":"2026-12-19T13:21:36.119851496Z","level":"INFO","msg":"aggregate","rolling_avg":1090.3225806451612,"current_rps":3500,"samples":31,"anomaly_rate":0.03225806451612903,"anomalies_total":1,"events_total":31,"queue_len":0,"cache_enabled":true,"cache_healthy":true,"cache_dropped":0}
+{"time":"2026-12-19T13:21:39.120099444Z","level":"INFO","msg":"aggregate","rolling_avg":1090.3225806451612,"current_rps":3500,"samples":31,"anomaly_rate":0.03225806451612903,"anomalies_total":1,"events_total":31,"queue_len":0,"cache_enabled":true,"cache_healthy":true,"cache_dropped":0}
+{"time":"2026-12-19T13:21:39.99131973Z","level":"INFO","msg":"shutdown signal received"}
+{"time":"2026-12-19T13:21:39.991551619Z","level":"INFO","msg":"service stopped"}

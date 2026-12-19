@@ -1,0 +1,16 @@
+docker.exe :  Container highload-service Stopping 
+строка:19 знак:33
++ ... OWN ==="; $down = & docker compose down --remove-orphans 2>&1 | Out-S ...
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container highload-service Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container highload-service Stopped 
+ Container highload-service Removing 
+ Container highload-service Removed 
+ Container highload-redis Stopping 
+ Container highload-redis Stopped 
+ Container highload-redis Removing 
+ Container highload-redis Removed 
+ Network highload_default Removing 
+ Network highload_default Removed 

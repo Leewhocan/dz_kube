@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:18080",
+  "baseline_ok": 30,
+  "spike_status": 200,
+  "anomaly": true,
+  "z_score": 244.8148279822936,
+  "samples": 31,
+  "rolling_avg": 1090.3225806451612,
+  "total_anomalies": 1,
+  "health": "ok",
+  "cache": {
+    "enabled": true,
+    "healthy": true
+  },
+  "avg_ingest_ms": 1.202,
+  "errors": []
+}

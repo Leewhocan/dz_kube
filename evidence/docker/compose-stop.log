@@ -1,0 +1,8 @@
+docker.exe :  Container highload-service Stopping 
+строка:16 знак:44
++ ... graceful) ==="; $stop = & docker compose stop go-service 2>&1 | Out-S ...
++                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container highload-service Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container highload-service Stopped 

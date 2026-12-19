@@ -1,0 +1,9 @@
+LLEN highload:events = 31
+GET highload:analysis:
+{"updated_at":"2026-12-19T13:21:35.619499872Z","rolling_avg":1090.3225806451612,"current_rps":3500,"forecast_next":1090.3225806451612,"anomaly_rate":0.03225806451612903,"samples":31,"total_events":31,"total_anomalies":1}
+TTL highload:analysis = 3598
+TTL highload:events = 3597
+LRANGE last 3 events:
+{"timestamp":"2026-12-19T13:21:35Z","cpu":41,"rps":1000}
+{"timestamp":"2026-12-19T13:21:35Z","cpu":42,"rps":1020}
+{"timestamp":"2026-12-19T13:21:35Z","cpu":91,"rps":3500}

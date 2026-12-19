@@ -1,0 +1,42 @@
+# Local development / smoke stack.
+#   docker build -t go-service:local .
+#   docker compose up -d --no-build
+#   node scripts/smoke-local.mjs --base http://127.0.0.1:18080 --out evidence/docker
+#   docker compose down
+name: highload
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: highload-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    restart: "no"
+
+  go-service:
+    image: go-service:local
+    build:
+      context: .
+      args:
+        VERSION: 1.0.0
+    container_name: highload-service
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_ADDR: redis:6379
+      INSTANCE: docker-compose
+      VERSION: 1.0.0
+      LOG_INTERVAL: 3s
+      PPROF_ENABLED: "true"
+    ports:
+      - "18080:8080"
+      - "16060:6060"
+    stop_grace_period: 15s
+    restart: "no"

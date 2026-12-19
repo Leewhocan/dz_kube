@@ -1,0 +1,18 @@
+docker.exe :  Network highload_default Creating 
+строка:8 знак:29
++ ... COMPOSE UP ==="; $up = & docker compose up -d --no-build 2>&1 | Out-S ...
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Network highload_default Creating :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Network highload_default Created 
+ Container highload-redis Creating 
+ Container highload-redis Created 
+ Container highload-service Creating 
+ Container highload-service Created 
+ Container highload-redis Starting 
+ Container highload-redis Started 
+ Container highload-redis Waiting 
+ Container highload-redis Healthy 
+ Container highload-service Starting 
+ Container highload-service Started 
