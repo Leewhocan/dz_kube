@@ -1,0 +1,22 @@
+# Local toolchains downloaded for the lab (large binaries, not part of the repo)
+tools/
+
+# Python virtualenv for Locust
+loadtest/.venv/
+loadtest/__pycache__/
+**/__pycache__/
+
+# Local secrets / temp files
+.env
+*.tmp
+*.bak
+node_modules/
+
+# OS/IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local test scratch
+loadtest/results/*.tmp

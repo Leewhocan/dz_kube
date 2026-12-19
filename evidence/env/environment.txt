@@ -1,0 +1,39 @@
+=== DATE ===
+2026-12-19 16:15:20 +03:00
+Timezone: Russian Standard Time
+
+=== OS ===
+Microsoft Windows NT 10.0.26300.0
+Is64BitOS=True ProcessorCount=16
+CPU: 12th Gen Intel(R) Core(TM) i5-12600K
+AvailableMemoryMB=18447
+DiskC: free=814.5GB total=1862GB
+
+=== TOOL VERSIONS ===
+go version go1.27.5 windows/amd64
+git version 2.53.0.windows.1
+v24.14.0
+kubectl: Client Version: v1.34.1
+version.BuildInfo{Version:"v4.3.3", GitCommit:"cd79a8946f4c14b5c153fe988f14d0b2fe32f11c", GitTreeState:"clean", GoVersion:"go1.27.4", KubeClientVersion:"v1.37"}
+kind version 0.33.0
+v0.8.0
+minikube: minikube version: v1.39.0
+python: Python 3.12.14
+locust: locust 2.48.0 from C:\Users\�������\OneDrive\���������\deepseek-harness\default-workspace\hw-highload-go\loadtest\pydeps\locust (Python 3.12.14)
+docker client: Docker version 29.2.1, build a5c7197
+
+=== NOT INSTALLED / LIMITATIONS ===
+make: NOT INSTALLED (используются PowerShell-скрипты; Makefile — для Linux/Killercoda)
+pandoc: NOT INSTALLED
+LibreOffice/soffice: NOT INSTALLED
+Microsoft Office: NOT INSTALLED
+Minikube profile 'minikube' (v1.37.0) существует, остановлен; не изменялся.
+
+=== DOCKER DESKTOP ===
+Docker Desktop 29.2.1 был остановлен; запущен через одобренный запуск с расширенными правами.
+DSH sandbox блокирует named pipe Docker для обычных команд (permission denied); docker/kind/load требуют запуска с sandbox_permissions=danger-full-access.
+Docker VM: 16 CPU, 16636559360 байт RAM (по docker info).
+
+=== NETWORK ===
+DNS работает; HTTPS из Node.js/Go работает (proxy.golang.org, github.com, go.dev: HTTP 200).
+curl.exe/PowerShell Invoke-WebRequest в песочнице падают на Schannel (SEC_E_NO_CREDENTIALS); для скачивания использован Node.js fetch.
