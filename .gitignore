@@ -1,8 +1,9 @@
 # Local toolchains downloaded for the lab (large binaries, not part of the repo)
 tools/
 
-# Python virtualenv for Locust
+# Python virtualenv / local dependencies for Locust
 loadtest/.venv/
+loadtest/pydeps/
 loadtest/__pycache__/
 **/__pycache__/
 

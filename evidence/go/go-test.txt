@@ -1,0 +1,51 @@
+command: go test -v -count=1 ./...
+exit_code=0
+?   	highload-go/cmd/eval	[no test files]
+?   	highload-go/cmd/service	[no test files]
+=== RUN   TestRingBufferWrapsAround
+--- PASS: TestRingBufferWrapsAround (0.00s)
+=== RUN   TestDetectorFlagsSpikeAndDrop
+--- PASS: TestDetectorFlagsSpikeAndDrop (0.00s)
+=== RUN   TestZeroStdDeviationIsHandled
+--- PASS: TestZeroStdDeviationIsHandled (0.00s)
+=== RUN   TestSyntheticForecastAccuracyAndFalsePositives
+    analytics_test.go:110: synthetic evaluation: {Seed:42 N:5000 WindowSize:50 ZThreshold:2 MinSamples:10 EvaluatedSamples:4950 ForecastAccuracyPct:98.27750177916818 ForecastWithin10Pct:100 MAPE:0.017224982208318203 FalsePositiveRatePct:7.6767676767676765 AnomaliesOnClean:380}
+    analytics_test.go:111: forecast accuracy (1-MAPE) = 98.28%, within 10% = 100.00%, false positive rate = 7.68% (380/4950), MAPE = 0.0172
+--- PASS: TestSyntheticForecastAccuracyAndFalsePositives (0.00s)
+=== RUN   TestEvaluationIsDeterministic
+--- PASS: TestEvaluationIsDeterministic (0.00s)
+=== RUN   TestInjectedAnomalyRecall
+    analytics_test.go:164: injected=19 detected=19 recall=100.00% false_positives_on_clean=50
+--- PASS: TestInjectedAnomalyRecall (0.00s)
+PASS
+ok  	highload-go/internal/analytics	0.518s
+=== RUN   TestIngestAnalyzeHealthAndMetrics
+--- PASS: TestIngestAnalyzeHealthAndMetrics (0.01s)
+=== RUN   TestValidationAndRouting
+=== RUN   TestValidationAndRouting/missing_fields
+=== RUN   TestValidationAndRouting/unknown_field
+=== RUN   TestValidationAndRouting/cpu_too_high
+=== RUN   TestValidationAndRouting/cpu_negative
+=== RUN   TestValidationAndRouting/rps_negative
+=== RUN   TestValidationAndRouting/malformed_json
+=== RUN   TestValidationAndRouting/wrong_type
+=== RUN   TestValidationAndRouting/two_objects
+=== RUN   TestValidationAndRouting/wrong_content_type
+--- PASS: TestValidationAndRouting (0.00s)
+    --- PASS: TestValidationAndRouting/missing_fields (0.00s)
+    --- PASS: TestValidationAndRouting/unknown_field (0.00s)
+    --- PASS: TestValidationAndRouting/cpu_too_high (0.00s)
+    --- PASS: TestValidationAndRouting/cpu_negative (0.00s)
+    --- PASS: TestValidationAndRouting/rps_negative (0.00s)
+    --- PASS: TestValidationAndRouting/malformed_json (0.00s)
+    --- PASS: TestValidationAndRouting/wrong_type (0.00s)
+    --- PASS: TestValidationAndRouting/two_objects (0.00s)
+    --- PASS: TestValidationAndRouting/wrong_content_type (0.00s)
+=== RUN   TestTimestampFormats
+--- PASS: TestTimestampFormats (0.00s)
+PASS
+ok  	highload-go/internal/api	0.206s
+?   	highload-go/internal/cache	[no test files]
+?   	highload-go/internal/config	[no test files]
+?   	highload-go/internal/metrics	[no test files]
+?   	highload-go/internal/service	[no test files]

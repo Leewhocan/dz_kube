@@ -1,0 +1,4 @@
+{"time":"2026-12-19T16:14:20.8410657+03:00","level":"WARN","msg":"redis unavailable at startup; continuing in degraded mode","redis_addr":"localhost:6379","error":"redis ping localhost:6379: dial tcp [::1]:6379: connectex: No connection could be made because the target machine actively refused it."}
+{"time":"2026-12-19T16:14:20.8421036+03:00","level":"INFO","msg":"service started","window_size":50,"z_threshold":2,"min_samples":10,"redis_addr":"localhost:6379","cache_enabled":true,"cache_events":50,"instance":"local-smoke","version":"1.0.0-local","pprof_enabled":true}
+{"time":"2026-12-19T16:14:20.8421036+03:00","level":"INFO","msg":"http server listening","addr":":18080","version":"1.0.0-local"}
+{"time":"2026-12-19T16:14:20.8421036+03:00","level":"INFO","msg":"pprof server listening","addr":":16060"}

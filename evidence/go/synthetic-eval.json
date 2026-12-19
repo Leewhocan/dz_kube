@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "n": 5000,
+  "window_size": 50,
+  "z_threshold": 2,
+  "min_samples": 10,
+  "evaluated_samples": 4950,
+  "forecast_accuracy_pct": 98.27750177916818,
+  "forecast_within_10_pct": 100,
+  "mape": 0.017224982208318203,
+  "false_positive_rate_pct": 7.6767676767676765,
+  "anomalies_on_clean": 380
+}

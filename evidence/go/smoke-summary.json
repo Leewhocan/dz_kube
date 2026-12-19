@@ -1,0 +1,202 @@
+{
+  "base": "http://127.0.0.1:18080",
+  "started_at": "2026-12-19T13:14:21.159Z",
+  "checks": [
+    {
+      "name": "baseline ingest 30/30 accepted",
+      "ok": true,
+      "detail": "30/30"
+    },
+    {
+      "name": "spike ingest HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "spike classified as anomaly",
+      "ok": true,
+      "detail": "anomaly=true"
+    },
+    {
+      "name": "spike z-score > 2",
+      "ok": true,
+      "detail": "z=244.8148279822936"
+    },
+    {
+      "name": "GET /analyze HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "window has 31 samples",
+      "ok": true,
+      "detail": "samples=31"
+    },
+    {
+      "name": "analyze reports rolling average",
+      "ok": true,
+      "detail": "rolling_avg=1090.3225806451612"
+    },
+    {
+      "name": "analyze reports at least one anomaly",
+      "ok": true,
+      "detail": "total_anomalies=1"
+    },
+    {
+      "name": "recent anomalies are present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /healthz HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "health status is ok or degraded",
+      "ok": true,
+      "detail": "status=degraded"
+    },
+    {
+      "name": "metric http_requests_total exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric request_duration_seconds_bucket exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric anomalies_total exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric anomaly_rate exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric current_rps exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric rolling_avg exported",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "requests": {
+    "baseline": 30,
+    "baseline_ok": 30,
+    "spike_status": 200,
+    "analyze_status": 200,
+    "health_status": 200,
+    "metrics_status": 200
+  },
+  "latencies_ms_ingest": [
+    4.52,
+    1.384,
+    1.252,
+    0.986,
+    0.809,
+    0.757,
+    0.688,
+    1.169,
+    1.012,
+    0.657,
+    0.484,
+    1.14,
+    0.802,
+    0.598,
+    0.664,
+    0.477,
+    0.457,
+    0.441,
+    0.434,
+    0.368,
+    1.104,
+    0.436,
+    0.378,
+    0.387,
+    0.514,
+    0.572,
+    0.479,
+    0.797,
+    0.827,
+    0.715,
+    1.081
+  ],
+  "spike_response": {
+    "status": "accepted",
+    "timestamp": "2026-12-19T13:14:21Z",
+    "cpu": 91,
+    "rps": 3500,
+    "anomaly": true,
+    "z_score": 244.8148279822936,
+    "window_mean": 1010,
+    "window_std_dev": 10.170952554312155,
+    "forecast": 1010,
+    "rolling_avg": 1090.3225806451612,
+    "samples": 31,
+    "anomaly_rate": 0.03225806451612903,
+    "total_events": 31,
+    "total_anomalies": 1
+  },
+  "analyze": {
+    "service": "go-service",
+    "version": "1.0.0-local",
+    "instance": "local-smoke",
+    "uptime_seconds": 0.3779931,
+    "cache": {
+      "enabled": true,
+      "healthy": false
+    },
+    "timestamp": "2026-12-19T13:14:21Z",
+    "window_size": 50,
+    "samples": 31,
+    "rolling_avg": 1090.3225806451612,
+    "current_rps": 3500,
+    "last_cpu": 91,
+    "forecast_next": 1090.3225806451612,
+    "forecast_method": "rolling_average",
+    "z_threshold": 2,
+    "statistics": {
+      "mean": 1090.3225806451612,
+      "std_dev": 447.328990572321,
+      "min": 1000,
+      "max": 3500,
+      "p50": 1020,
+      "p95": 1020
+    },
+    "anomaly_rate": 0.03225806451612903,
+    "total_events": 31,
+    "total_anomalies": 1,
+    "recent_anomalies": [
+      {
+        "timestamp": "2026-12-19T13:14:21Z",
+        "value": 3500,
+        "mean": 1010,
+        "std_dev": 10.170952554312155,
+        "z_score": 244.8148279822936,
+        "direction": "spike"
+      }
+    ]
+  },
+  "health": {
+    "status": "degraded",
+    "degraded": true,
+    "version": "1.0.0-local",
+    "instance": "local-smoke",
+    "uptime_seconds": 0.3796544,
+    "cache": {
+      "enabled": true,
+      "healthy": false
+    }
+  },
+  "errors": [],
+  "finished_at": "2026-12-19T13:14:21.228Z",
+  "ok": true
+}
