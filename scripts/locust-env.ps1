@@ -1,4 +1,4 @@
-# Dot-source this file to run Locust from the project-local pydeps directory.
+﻿# Dot-source this file to run Locust from the project-local pydeps directory.
 #   . .\scripts\locust-env.ps1
 # The bundled Python interpreter is used; Locust was installed with uv into loadtest\pydeps.
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

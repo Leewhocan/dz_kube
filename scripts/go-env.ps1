@@ -1,4 +1,4 @@
-# Dot-source this file from PowerShell to use the project-local Go toolchain and caches.
+﻿# Dot-source this file from PowerShell to use the project-local Go toolchain and caches.
 #   . .\scripts\go-env.ps1
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $GoBin = Join-Path $ProjectRoot 'tools\go\bin'

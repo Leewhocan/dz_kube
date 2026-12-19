@@ -1,0 +1,23 @@
+DOCX: paragraphs=107 tables=8 inline_images=3 words=3044
+DOCX page count from office_convert: 9 (see report build log)
+PPTX: slides=13 slides_with_notes=13 pictures=3 size=12191695x6858000 EMU
+PPTX page count from office_convert: 13
+FILE report.docx: OK bytes=298413
+FILE report.pdf: OK bytes=514105 magic=b'%PDF-'
+FILE report.md: OK bytes=33958
+FILE slides.pptx: OK bytes=330625
+FILE slides.pdf: OK bytes=1136523 magic=b'%PDF-'
+FILE slides.md: OK bytes=1979
+EVIDENCE evidence/loadtest/final-k8s/final_stats.csv: OK
+EVIDENCE evidence/loadtest/final-k8s/final_stats_history.csv: OK
+EVIDENCE evidence/loadtest/final-k8s/hpa-monitor.csv: OK
+EVIDENCE evidence/loadtest/final-k8s/final.html: OK
+EVIDENCE evidence/loadtest/final-summary.json: OK
+EVIDENCE evidence/loadtest/final-prometheus-summary.json: OK
+EVIDENCE evidence/monitoring/grafana-rps-final.png: OK
+EVIDENCE evidence/monitoring/grafana-latency-final.png: OK
+EVIDENCE evidence/monitoring/grafana-anomalies-final.png: OK
+EVIDENCE evidence/monitoring/prometheus-rules-final.json: OK
+EVIDENCE evidence/monitoring/alertmanager-alerts-final.json: OK
+EVIDENCE evidence/docker/docker-images.txt: OK
+EVIDENCE evidence/go/synthetic-eval.json: OK

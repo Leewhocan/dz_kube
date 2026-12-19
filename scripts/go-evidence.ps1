@@ -1,4 +1,4 @@
-# Reproducible Go evidence collection (run from the repository root):
+﻿# Reproducible Go evidence collection (run from the repository root):
 #   powershell -ExecutionPolicy Bypass -File scripts\go-evidence.ps1
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
