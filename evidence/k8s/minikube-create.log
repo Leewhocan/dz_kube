@@ -1,0 +1,18 @@
+command: minikube start -p highload --driver=docker --cpus=4 --memory=7g --disk-size=20g --kubernetes-version=v1.37.0 --container-runtime=containerd --auto-pause-interval=8760h --wait=all --wait-timeout=9m
+exit_code=69
+* [highload] minikube v1.39.0 на Microsoft Windows 11 Pro 26H2
+  - KUBECONFIG=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\tools\kubeconfig-minikube\config
+  - MINIKUBE_HOME=C:\Users\Никитос\OneDrive\Документы\deepseek-harness\default-workspace\hw-highload-go\tools\minikube-home
+* Используется драйвер docker на основе конфига пользователя
+
+minikube.exe : X Exiting due to PROVIDER_DOCKER_VERSION_EXIT_1: "docker version --format <no value>-<no value>:<no valu
+e>" exit status 1: permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEn
+gine
+строка:2 знак:8
++ $out = & $mk start -p highload --driver=docker --cpus=4 --memory=7g - ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (X Exiting due t...ktopLinuxEngine:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+* Documentation: https://minikube.sigs.k8s.io/docs/drivers/docker/
+

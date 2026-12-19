@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: go-service-config
+  namespace: highload
+  labels:
+    app.kubernetes.io/name: go-service
+    app.kubernetes.io/part-of: highload-go
+data:
+  PORT: "8080"
+  WINDOW_SIZE: "50"
+  Z_THRESHOLD: "2.0"
+  MIN_SAMPLES: "10"
+  REDIS_ADDR: "redis-master:6379"
+  REDIS_DB: "0"
+  CACHE_EVENTS: "50"
+  CACHE_TTL: "1h"
+  LOG_INTERVAL: "10s"
+  SHUTDOWN_TIMEOUT: "10s"
+  PPROF_ENABLED: "true"

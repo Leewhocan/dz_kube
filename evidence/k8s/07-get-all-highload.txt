@@ -1,0 +1,21 @@
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/go-service-66b9777cbb-g22bc   1/1     Running   0          8s
+pod/go-service-66b9777cbb-zx827   1/1     Running   0          8s
+pod/redis-master-0                1/1     Running   0          2m23s
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/go-service       ClusterIP   10.43.48.228   <none>        80/TCP     8s
+service/redis-headless   ClusterIP   None           <none>        6379/TCP   2m23s
+service/redis-master     ClusterIP   10.43.79.240   <none>        6379/TCP   2m23s
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/go-service   2/2     2            2           8s
+
+NAME                                    DESIRED   CURRENT   READY   AGE
+replicaset.apps/go-service-66b9777cbb   2         2         2       8s
+
+NAME                            READY   AGE
+statefulset.apps/redis-master   1/1     2m23s
+
+NAME                                             REFERENCE               TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/go-service   Deployment/go-service   cpu: <unknown>/70%   2         5         2          8s

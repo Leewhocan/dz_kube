@@ -1,0 +1,23 @@
+kubectl.exe : E1219 16:27:31.329257    9764 memcache.go:265] "Unhandled Error" err="couldn't get current server API gro
+up list: Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connectex: No connection could be made bec
+ause the target machine actively refused it."
+строка:9 знак:9
++ $kimg = & kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.c ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (E1219 16:27:31....ly refused it.":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+E1219 16:27:31.346296    9764 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \
+"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connectex: No connection could be made because the targe
+t machine actively refused it."
+E1219 16:27:31.347310    9764 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \
+"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connectex: No connection could be made because the targe
+t machine actively refused it."
+E1219 16:27:31.348818    9764 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \
+"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connectex: No connection could be made because the targe
+t machine actively refused it."
+E1219 16:27:31.348818    9764 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \
+"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connectex: No connection could be made because the targe
+t machine actively refused it."
+Unable to connect to the server: dial tcp [::1]:8080: connectex: No connection could be made because the target machine
+ actively refused it.

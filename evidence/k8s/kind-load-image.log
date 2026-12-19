@@ -1,0 +1,9 @@
+command: kind load docker-image go-service:local --name highload
+exit_code=1
+kind.exe : ERROR: image: "go-service:local" not present locally
+строка:10 знак:31
++ ... ="; $load = & $kind load docker-image go-service:local --name highloa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: image: "...present locally:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

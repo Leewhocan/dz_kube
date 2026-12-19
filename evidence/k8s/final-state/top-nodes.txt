@@ -1,0 +1,2 @@
+NAME           CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+highload-k3s   119m         0%       1542Mi          9%          

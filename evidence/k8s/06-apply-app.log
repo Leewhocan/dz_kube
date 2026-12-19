@@ -1,0 +1,7 @@
+configmap/go-service-config created
+serviceaccount/go-service created
+deployment.apps/go-service created
+service/go-service created
+poddisruptionbudget.policy/go-service created
+horizontalpodautoscaler.autoscaling/go-service created
+ingress.networking.k8s.io/go-service created

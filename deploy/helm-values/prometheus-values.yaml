@@ -1,0 +1,148 @@
+# prometheus-community/prometheus 31.3.1 (Prometheus 3.17.0, Alertmanager subchart)
+# Install:
+#   helm upgrade --install prometheus prometheus-community/prometheus \
+#     --namespace monitoring --version 31.3.1 -f deploy/helm-values/prometheus-values.yaml
+
+rbac:
+  create: true
+
+server:
+  persistentVolume:
+    enabled: false
+  retention: "6h"
+  global:
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    evaluation_interval: 15s
+    external_labels:
+      cluster: kind-highload
+      environment: lab
+  # Static Alertmanager target avoids depending on pod-label discovery.
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - prometheus-alertmanager.monitoring.svc.cluster.local:9093
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  service:
+    type: ClusterIP
+    servicePort: 80
+
+alertmanager:
+  enabled: true
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  config:
+    enabled: true
+    global:
+      resolve_timeout: 5m
+    templates: []
+    route:
+      group_by:
+        - alertname
+        - service
+      group_wait: 5s
+      group_interval: 30s
+      repeat_interval: 4h
+      receiver: default-receiver
+    receivers:
+      - name: default-receiver
+
+# Scrape only Prometheus itself and go-service. All default dynamic Kubernetes
+# jobs are disabled to keep the lab small and predictable.
+scrapeConfigs:
+  prometheus:
+    enabled: true
+    static_configs:
+      - targets:
+          - localhost:9090
+  kubernetes-api-servers:
+    enabled: false
+  kubernetes-nodes:
+    enabled: false
+  kubernetes-nodes-cadvisor:
+    enabled: false
+  kubernetes-service-endpoints:
+    enabled: false
+  kubernetes-service-endpoints-slow:
+    enabled: false
+  prometheus-pushgateway:
+    enabled: false
+  kubernetes-services:
+    enabled: false
+  kubernetes-pods:
+    enabled: false
+  kubernetes-pods-slow:
+    enabled: false
+  go-service:
+    enabled: true
+    job_name: go-service
+    metrics_path: /metrics
+    scheme: http
+    scrape_interval: 5s
+    scrape_timeout: 3s
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names:
+            - highload
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_namespace
+          - __meta_kubernetes_service_name
+          - __meta_kubernetes_endpoint_port_name
+        separator: ";"
+        regex: "highload;go-service;http"
+        action: keep
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - source_labels:
+          - __meta_kubernetes_namespace
+        target_label: namespace
+      - source_labels:
+          - __meta_kubernetes_service_name
+        target_label: service
+      - source_labels:
+          - __meta_kubernetes_pod_node_name
+        target_label: node
+
+# No kube-state-metrics / node-exporter / pushgateway in this lab.
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: highload-anomalies
+        interval: 15s
+        rules:
+          - alert: HighAnomalyRate
+            # "more than 5 anomalies per minute" averaged over a 1-minute window
+            expr: "sum(rate(anomalies_total[1m])) * 60 > 5"
+            for: 30s
+            labels:
+              severity: warning
+              service: go-service
+            annotations:
+              summary: "High anomaly rate (> 5/min)"
+              description: "Anomaly rate averaged over 1m is {{ $value | humanize }} per minute; threshold is 5/min."
+  prometheus.yml:
+    rule_files:
+      - /etc/config/alerting_rules.yml

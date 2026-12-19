@@ -1,0 +1,50 @@
+command: kind create cluster --name highload --config deploy/k8s/kind-config.yaml --wait 240s
+exit_code=1
+kind.exe : ERROR: failed to create cluster: failed to get docker info: command "docker info --format '{{json .}}'" fail
+ed with error: exit status 1
+строка:3 знак:200
++ ... ; $create = & $kind create cluster --name highload --config deploy\k8 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: failed t...: exit status 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Command Output: {"ID":"","Containers":0,"ContainersRunning":0,"ContainersPaused":0,"ContainersStopped":0,"Images":0,"Dr
+iver":"","DriverStatus":null,"Plugins":{"Volume":null,"Network":null,"Authorization":null,"Log":null},"MemoryLimit":fal
+se,"SwapLimit":false,"CpuCfsPeriod":false,"CpuCfsQuota":false,"CPUShares":false,"CPUSet":false,"PidsLimit":false,"IPv4F
+orwarding":false,"Debug":false,"NFd":0,"OomKillDisable":false,"NGoroutines":0,"SystemTime":"","LoggingDriver":"","Cgrou
+pDriver":"","NEventsListener":0,"KernelVersion":"","OperatingSystem":"","OSVersion":"","OSType":"","Architecture":"","I
+ndexServerAddress":"","RegistryConfig":null,"NCPU":0,"MemTotal":0,"GenericResources":null,"DockerRootDir":"","HttpProxy
+":"","HttpsProxy":"","NoProxy":"","Name":"","Labels":null,"ExperimentalBuild":false,"ServerVersion":"","Runtimes":null,
+"DefaultRuntime":"","Swarm":{"NodeID":"","NodeAddr":"","LocalNodeState":"","ControlAvailable":false,"Error":"","RemoteM
+anagers":null},"LiveRestoreEnabled":false,"Isolation":"","InitBinary":"","ContainerdCommit":{"ID":""},"RuncCommit":{"ID
+":""},"InitCommit":{"ID":""},"SecurityOptions":null,"CDISpecDirs":null,"Warnings":null,"ClientInfo":{"Debug":false,"Ver
+sion":"29.2.1","DefaultAPIVersion":"1.53","GitCommit":"a5c7197","GoVersion":"go1.25.6","Os":"windows","Arch":"amd64","B
+uildTime":"Mon Feb  2 17:20:16 2026","Context":"desktop-linux","Plugins":[{"SchemaVersion":"0.1.0","Vendor":"Docker Inc
+.","Version":"v1.27.1","ShortDescription":"create or run AI agents","Name":"agent","Path":"C:\\Program Files\\Docker\\c
+li-plugins\\docker-agent.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Version":"v1.18.0","ShortDescription":"
+Docker AI Agent - Ask Gordon","Name":"ai","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-ai.exe"},{"SchemaVersi
+on":"0.1.0","Vendor":"Docker Inc.","Version":"v0.31.1-desktop.1","ShortDescription":"Docker Buildx","Name":"buildx","Pa
+th":"C:\\Program Files\\Docker\\cli-plugins\\docker-buildx.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Versi
+on":"v5.0.2","ShortDescription":"Docker Compose","Name":"compose","Path":"C:\\Program Files\\Docker\\cli-plugins\\docke
+r-compose.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Version":"0.0.47","ShortDescription":"Get a shell into
+ any image or container","Name":"debug","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-debug.exe"},{"SchemaVers
+ion":"0.1.0","Vendor":"Docker Inc.","Version":"v0.3.0","ShortDescription":"Docker Desktop commands","Name":"desktop","P
+ath":"C:\\Program Files\\Docker\\cli-plugins\\docker-desktop.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Ver
+sion":"v0.2.31","ShortDescription":"Manages Docker extensions","Name":"extension","Path":"C:\\Program Files\\Docker\\cl
+i-plugins\\docker-extension.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Version":"v1.4.0","ShortDescription"
+:"Creates Docker-related starter files for your project","Name":"init","Path":"C:\\Program Files\\Docker\\cli-plugins\\
+docker-init.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Version":"v0.40.1","ShortDescription":"Docker MCP Pl
+ugin","Name":"mcp","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-mcp.exe"},{"SchemaVersion":"0.1.0","Vendor":"
+Docker Inc.","Version":"v1.1.1","ShortDescription":"Docker Model Runner","Name":"model","Path":"C:\\Program Files\\Dock
+er\\cli-plugins\\docker-model.exe"},{"SchemaVersion":"0.1.0","Vendor":"Docker Inc.","Version":"v0.5.56","ShortDescripti
+on":"Docker Offload","Name":"offload","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-offload.exe"},{"SchemaVers
+ion":"0.1.0","Vendor":"Docker Inc.","Version":"v0.0.24","ShortDescription":"Docker Pass Secrets Manager Plugin (beta)",
+"Hidden":true,"Name":"pass","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-pass.exe"},{"SchemaVersion":"0.1.0",
+"Vendor":"Docker Inc.","Version":"v0.12.0","ShortDescription":"Docker Sandbox","Name":"sandbox","Path":"C:\\Program Fil
+es\\Docker\\cli-plugins\\docker-sandbox.exe"},{"SchemaVersion":"0.1.0","Vendor":"Anchore Inc.","Version":"0.6.0","Short
+Description":"View the packaged-based Software Bill Of Materials (SBOM) for an image","URL":"https://github.com/docker/
+sbom-cli-plugin","Name":"sbom","Path":"C:\\Program Files\\Docker\\cli-plugins\\docker-sbom.exe"},{"SchemaVersion":"0.1.
+0","Vendor":"Docker Inc.","Version":"v1.20.0","ShortDescription":"Docker Scout","Name":"scout","Path":"C:\\Program File
+s\\Docker\\cli-plugins\\docker-scout.exe"}],"Warnings":null}}
+permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine

@@ -1,0 +1,202 @@
+{
+  "base": "http://127.0.0.1:18081",
+  "started_at": "2026-12-19T13:41:01.428Z",
+  "checks": [
+    {
+      "name": "baseline ingest 30/30 accepted",
+      "ok": true,
+      "detail": "30/30"
+    },
+    {
+      "name": "spike ingest HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "spike classified as anomaly",
+      "ok": true,
+      "detail": "anomaly=true"
+    },
+    {
+      "name": "spike z-score > 2",
+      "ok": true,
+      "detail": "z=244.8148279822936"
+    },
+    {
+      "name": "GET /analyze HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "window has 31 samples",
+      "ok": true,
+      "detail": "samples=31"
+    },
+    {
+      "name": "analyze reports rolling average",
+      "ok": true,
+      "detail": "rolling_avg=1090.3225806451612"
+    },
+    {
+      "name": "analyze reports at least one anomaly",
+      "ok": true,
+      "detail": "total_anomalies=1"
+    },
+    {
+      "name": "recent anomalies are present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /healthz HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "health status is ok or degraded",
+      "ok": true,
+      "detail": "status=ok"
+    },
+    {
+      "name": "metric http_requests_total exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric request_duration_seconds_bucket exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric anomalies_total exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric anomaly_rate exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric current_rps exported",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "metric rolling_avg exported",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "requests": {
+    "baseline": 30,
+    "baseline_ok": 30,
+    "spike_status": 200,
+    "analyze_status": 200,
+    "health_status": 200,
+    "metrics_status": 200
+  },
+  "latencies_ms_ingest": [
+    141.812,
+    46.006,
+    44.301,
+    43.771,
+    44.133,
+    43.627,
+    44.363,
+    43.585,
+    43.986,
+    45.947,
+    45.963,
+    44.707,
+    43.386,
+    43.875,
+    43.94,
+    45.122,
+    42.978,
+    47.506,
+    44.26,
+    44.036,
+    44.31,
+    47.328,
+    44.337,
+    48.198,
+    43.668,
+    43.646,
+    48.651,
+    43.225,
+    44.089,
+    53.372,
+    50.375
+  ],
+  "spike_response": {
+    "status": "accepted",
+    "timestamp": "2026-12-19T13:41:03Z",
+    "cpu": 91,
+    "rps": 3500,
+    "anomaly": true,
+    "z_score": 244.8148279822936,
+    "window_mean": 1010,
+    "window_std_dev": 10.170952554312155,
+    "forecast": 1010,
+    "rolling_avg": 1090.3225806451612,
+    "samples": 31,
+    "anomaly_rate": 0.03225806451612903,
+    "total_events": 31,
+    "total_anomalies": 1
+  },
+  "analyze": {
+    "service": "go-service",
+    "version": "1.0.0",
+    "instance": "go-service-66b9777cbb-4djsj",
+    "uptime_seconds": 11.187570485,
+    "cache": {
+      "enabled": true,
+      "healthy": true
+    },
+    "timestamp": "2026-12-19T13:41:03Z",
+    "window_size": 50,
+    "samples": 31,
+    "rolling_avg": 1090.3225806451612,
+    "current_rps": 3500,
+    "last_cpu": 91,
+    "forecast_next": 1090.3225806451612,
+    "forecast_method": "rolling_average",
+    "z_threshold": 2,
+    "statistics": {
+      "mean": 1090.3225806451612,
+      "std_dev": 447.328990572321,
+      "min": 1000,
+      "max": 3500,
+      "p50": 1020,
+      "p95": 1020
+    },
+    "anomaly_rate": 0.03225806451612903,
+    "total_events": 31,
+    "total_anomalies": 1,
+    "recent_anomalies": [
+      {
+        "timestamp": "2026-12-19T13:41:03Z",
+        "value": 3500,
+        "mean": 1010,
+        "std_dev": 10.170952554312155,
+        "z_score": 244.8148279822936,
+        "direction": "spike"
+      }
+    ]
+  },
+  "health": {
+    "status": "ok",
+    "degraded": false,
+    "version": "1.0.0",
+    "instance": "go-service-66b9777cbb-4djsj",
+    "uptime_seconds": 11.231738695,
+    "cache": {
+      "enabled": true,
+      "healthy": true
+    }
+  },
+  "errors": [],
+  "finished_at": "2026-12-19T13:41:03.227Z",
+  "ok": true
+}

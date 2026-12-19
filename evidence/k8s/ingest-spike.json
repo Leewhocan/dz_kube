@@ -1,0 +1,1 @@
+{"status":"accepted","timestamp":"2026-12-19T13:41:03Z","cpu":91,"rps":3500,"anomaly":true,"z_score":244.8148279822936,"window_mean":1010,"window_std_dev":10.170952554312155,"forecast":1010,"rolling_avg":1090.3225806451612,"samples":31,"anomaly_rate":0.03225806451612903,"total_events":31,"total_anomalies":1}

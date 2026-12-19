@@ -1,0 +1,31 @@
+[
+  {
+    "annotations": {
+      "description": "Anomaly rate averaged over 1m is 862.9 per minute; threshold is 5/min.",
+      "summary": "High anomaly rate (> 5/min)"
+    },
+    "endsAt": "2026-12-19T14:01:51.381Z",
+    "fingerprint": "4343a4d73200a092",
+    "receivers": [
+      {
+        "name": "default-receiver"
+      }
+    ],
+    "startsAt": "2026-12-19T13:52:51.381Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-12-19T13:58:06.329Z",
+    "generatorURL": "http://prometheus-server-6d495f7d5-6ht6n:9090/graph?g0.expr=sum%28rate%28anomalies_total%5B1m%5D%29%29+%2A+60+%3E+5&g0.tab=1",
+    "labels": {
+      "alertname": "HighAnomalyRate",
+      "cluster": "kind-highload",
+      "environment": "lab",
+      "service": "go-service",
+      "severity": "warning"
+    }
+  }
+]

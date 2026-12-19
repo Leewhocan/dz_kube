@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "base": "http://localhost:8080",
+  "statuses": {
+    "healthz": 200,
+    "ingest": 200,
+    "analyze": 200,
+    "metrics": 200,
+    "readyz": 200
+  },
+  "cache": {
+    "enabled": true,
+    "healthy": true
+  },
+  "health": "ok",
+  "latency_ms": {
+    "healthz": 10.913,
+    "ingest": 3.702,
+    "analyze": 1.821,
+    "metrics": 5.461
+  },
+  "errors": []
+}

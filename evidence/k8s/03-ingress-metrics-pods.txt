@@ -1,0 +1,5 @@
+NAME                                     READY   STATUS      RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES
+coredns-b665f9f77-tbrq4                  1/1     Running     0          85s   10.42.0.3   highload-k3s   <none>           <none>
+helm-install-gateway-api-crd-dsfg8       0/1     Completed   0          86s   10.42.0.2   highload-k3s   <none>           <none>
+local-path-provisioner-6bdf7ff66-bbss5   1/1     Running     0          85s   10.42.0.4   highload-k3s   <none>           <none>
+metrics-server-5bc9549fd9-5mshq          1/1     Running     0          32s   10.42.0.6   highload-k3s   <none>           <none>

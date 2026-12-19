@@ -1,0 +1,11 @@
+kind.exe : ERROR: failed to list clusters: command "docker ps -a --filter label=io.x-k8s.kind.cluster --format '{{.Labe
+l "io.x-k8s.kind.cluster"}}'" failed with error: exit status 1
+строка:2 знак:38
++ ... === CLUSTERS BEFORE ==="; $before = & $kind get clusters 2>&1 | Out-S ...
++                                         ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: failed t...: exit status 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Command Output: permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngin
+e

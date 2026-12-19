@@ -1,0 +1,18 @@
+command: docker run ... rancher/k3s:v1.37.4-k3s1 server ...
+exit_code=0
+docker.exe : Unable to find image 'rancher/k3s:v1.37.4-k3s1' locally
+строка:4 знак:27
++ ... =="; $run = & docker run -d --name highload-k3s --hostname highload-k ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to find ...4-k3s1' locally:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+v1.37.4-k3s1: Pulling from rancher/k3s
+5027ffc81b6e: Pulling fs layer
+44136fa355b3: Already exists
+e3166d8b3948: Download complete
+5027ffc81b6e: Download complete
+5027ffc81b6e: Pull complete
+Digest: sha256:df13d70f3ae9f8b4fc60516ef6c78d6f7da7367e41016611ed9a7f2e9b804f9a
+Status: Downloaded newer image for rancher/k3s:v1.37.4-k3s1
+9154ac4a011551c725d452a26d03b5681bde427e14e1f972af457b34fc801307

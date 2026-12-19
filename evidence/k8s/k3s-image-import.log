@@ -1,0 +1,5 @@
+command: ctr -a /run/k3s/containerd/containerd.sock -n k8s.io images import /tmp/go-service.tar
+exit_code=0
+docker.io/library/go service:local      	saved	
+application/vnd.oci.image.index.v1+json sha256:784660250c8e8b885a0abd09df50dbf2be9dc08cea0254f39383fa875262abe7
+Importing	elapsed: 0.4 s	total:   0.0 B	(0.0 B/s)	

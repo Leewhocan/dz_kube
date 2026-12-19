@@ -1,0 +1,134 @@
+alertmanager:
+  config:
+    enabled: true
+    global:
+      resolve_timeout: 5m
+    receivers:
+    - name: default-receiver
+    route:
+      group_by:
+      - alertname
+      - service
+      group_interval: 30s
+      group_wait: 5s
+      receiver: default-receiver
+      repeat_interval: 4h
+    templates: []
+  enabled: true
+  persistence:
+    enabled: false
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 25m
+      memory: 64Mi
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+rbac:
+  create: true
+scrapeConfigs:
+  go-service:
+    enabled: true
+    job_name: go-service
+    kubernetes_sd_configs:
+    - namespaces:
+        names:
+        - highload
+      role: endpoints
+    metrics_path: /metrics
+    relabel_configs:
+    - action: keep
+      regex: highload;go-service;http
+      separator: ;
+      source_labels:
+      - __meta_kubernetes_namespace
+      - __meta_kubernetes_service_name
+      - __meta_kubernetes_endpoint_port_name
+    - source_labels:
+      - __meta_kubernetes_pod_name
+      target_label: pod
+    - source_labels:
+      - __meta_kubernetes_namespace
+      target_label: namespace
+    - source_labels:
+      - __meta_kubernetes_service_name
+      target_label: service
+    - source_labels:
+      - __meta_kubernetes_pod_node_name
+      target_label: node
+    scheme: http
+    scrape_interval: 5s
+    scrape_timeout: 3s
+  kubernetes-api-servers:
+    enabled: false
+  kubernetes-nodes:
+    enabled: false
+  kubernetes-nodes-cadvisor:
+    enabled: false
+  kubernetes-pods:
+    enabled: false
+  kubernetes-pods-slow:
+    enabled: false
+  kubernetes-service-endpoints:
+    enabled: false
+  kubernetes-service-endpoints-slow:
+    enabled: false
+  kubernetes-services:
+    enabled: false
+  prometheus:
+    enabled: true
+    static_configs:
+    - targets:
+      - localhost:9090
+  prometheus-pushgateway:
+    enabled: false
+server:
+  alertmanagers:
+  - static_configs:
+    - targets:
+      - prometheus-alertmanager.monitoring.svc.cluster.local:9093
+  global:
+    evaluation_interval: 15s
+    external_labels:
+      cluster: kind-highload
+      environment: lab
+    scrape_interval: 15s
+    scrape_timeout: 10s
+  persistentVolume:
+    enabled: false
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  retention: 6h
+  service:
+    servicePort: 80
+    type: ClusterIP
+serverFiles:
+  alerting_rules.yml:
+    groups:
+    - interval: 15s
+      name: highload-anomalies
+      rules:
+      - alert: HighAnomalyRate
+        annotations:
+          description: Anomaly rate averaged over 1m is {{ $value | humanize }} per
+            minute; threshold is 5/min.
+          summary: High anomaly rate (> 5/min)
+        expr: sum(rate(anomalies_total[1m])) * 60 > 5
+        for: 30s
+        labels:
+          service: go-service
+          severity: warning
+  prometheus.yml:
+    rule_files:
+    - /etc/config/alerting_rules.yml

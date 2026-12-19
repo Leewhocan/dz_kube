@@ -1,0 +1,38 @@
+architecture: standalone
+auth:
+  enabled: true
+  existingSecret: redis-auth
+  existingSecretPasswordKey: redis-password
+commonConfiguration: |-
+  # Ephemeral lab cache: no persistence, bounded memory.
+  appendonly no
+  save ""
+fullnameOverride: redis
+image:
+  registry: docker.io
+  repository: bitnami/redis
+  tag: latest
+master:
+  count: 1
+  extraFlags:
+  - --maxmemory 128mb
+  - --maxmemory-policy allkeys-lru
+  persistence:
+    enabled: false
+  resources:
+    limits:
+      cpu: 300m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  service:
+    ports:
+      redis: 6379
+    type: ClusterIP
+metrics:
+  enabled: false
+replica:
+  replicaCount: 0
+volumePermissions:
+  enabled: false

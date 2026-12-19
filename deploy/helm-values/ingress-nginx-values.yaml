@@ -1,0 +1,33 @@
+# ingress-nginx/ingress-nginx 4.15.1 (controller 1.15.1)
+# Install:
+#   helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+#     --namespace ingress-nginx --create-namespace --version 4.15.1 \
+#     -f deploy/helm-values/ingress-nginx-values.yaml
+#
+# Kind maps host localhost:8080 -> node :30080 (see deploy/k8s/kind-config.yaml).
+
+controller:
+  replicaCount: 1
+  kind: Deployment
+  admissionWebhooks:
+    enabled: false
+  service:
+    type: NodePort
+    nodePorts:
+      http: 30080
+      https: 30443
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  metrics:
+    enabled: false
+  config:
+    proxy-body-size: "1m"
+    use-forwarded-headers: "false"
+
+defaultBackend:
+  enabled: false

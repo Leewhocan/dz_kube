@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "data": {
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "HighAnomalyRate",
+          "service": "go-service",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "Anomaly rate averaged over 1m is 340.4 per minute; threshold is 5/min.",
+          "summary": "High anomaly rate (> 5/min)"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-19T13:52:21.38167209Z",
+        "value": "3.403883918830461e+02"
+      }
+    ]
+  }
+}

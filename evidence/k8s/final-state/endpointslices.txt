@@ -1,0 +1,4 @@
+NAME                   ADDRESSTYPE   PORTS   ENDPOINTS                                      AGE
+go-service-7k9rv       IPv4          8080    10.42.0.13,10.42.0.14,10.42.0.24 + 2 more...   20m
+redis-headless-rlwk5   IPv4          6379    10.42.0.7                                      22m
+redis-master-bdg52     IPv4          6379    10.42.0.7                                      22m

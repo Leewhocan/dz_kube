@@ -1,0 +1,32 @@
+docker.exe : I1219 13:36:12.016491      56 shared_informer.go:531] "Caches are synced"
+строка:17 знак:7
++ $kl = & docker logs --tail 25 highload-k3s 2>&1 | Out-String; Save 'e ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (I1219 13:36:12....hes are synced":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+I1219 13:36:12.016504      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016527      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016566      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016589      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016767      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016807      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016819      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016826      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016832      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016837      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016879      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016888      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016895      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016901      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016913      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016971      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.016985      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.017002      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.017007      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.017012      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.017307      56 shared_informer.go:531] "Caches are synced"
+I1219 13:36:12.018742      56 range_allocator.go:433] "Set node PodCIDR" node="highload-k3s" podCIDRs=["10.42.0.0/24"]
+time="2026-12-19T13:36:12Z" level=info msg="Flannel found PodCIDR assigned for node highload-k3s"
+time="2026-12-19T13:36:12Z" level=info msg="Adding node OwnerReference to node-password secret highload-k3s.node-passwo
+rd.k3s"

@@ -1,0 +1,22 @@
+NAME                                         READY   STATUS      RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES
+pod/coredns-b665f9f77-tbrq4                  1/1     Running     0          23m   10.42.0.3   highload-k3s   <none>           <none>
+pod/helm-install-gateway-api-crd-dsfg8       0/1     Completed   0          23m   10.42.0.2   highload-k3s   <none>           <none>
+pod/local-path-provisioner-6bdf7ff66-bbss5   1/1     Running     0          23m   10.42.0.4   highload-k3s   <none>           <none>
+pod/metrics-server-5bc9549fd9-5mshq          1/1     Running     0          23m   10.42.0.6   highload-k3s   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)                  AGE   SELECTOR
+service/kube-dns         ClusterIP   10.43.0.10     <none>        53/UDP,53/TCP,9153/TCP   24m   k8s-app=kube-dns
+service/metrics-server   ClusterIP   10.43.151.34   <none>        443/TCP                  23m   app.kubernetes.io/instance=metrics-server,app.kubernetes.io/name=metrics-server
+
+NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS               IMAGES                                                 SELECTOR
+deployment.apps/coredns                  1/1     1            1           24m   coredns                  rancher/mirrored-coredns-coredns:1.15.0                k8s-app=kube-dns
+deployment.apps/local-path-provisioner   1/1     1            1           24m   local-path-provisioner   rancher/local-path-provisioner:v0.0.38                 app=local-path-provisioner
+deployment.apps/metrics-server           1/1     1            1           23m   metrics-server           registry.k8s.io/metrics-server/metrics-server:v0.9.0   app.kubernetes.io/instance=metrics-server,app.kubernetes.io/name=metrics-server
+
+NAME                                               DESIRED   CURRENT   READY   AGE   CONTAINERS               IMAGES                                                 SELECTOR
+replicaset.apps/coredns-b665f9f77                  1         1         1       23m   coredns                  rancher/mirrored-coredns-coredns:1.15.0                k8s-app=kube-dns,pod-template-hash=b665f9f77
+replicaset.apps/local-path-provisioner-6bdf7ff66   1         1         1       23m   local-path-provisioner   rancher/local-path-provisioner:v0.0.38                 app=local-path-provisioner,pod-template-hash=6bdf7ff66
+replicaset.apps/metrics-server-5bc9549fd9          1         1         1       23m   metrics-server           registry.k8s.io/metrics-server/metrics-server:v0.9.0   app.kubernetes.io/instance=metrics-server,app.kubernetes.io/name=metrics-server,pod-template-hash=5bc9549fd9
+
+NAME                                     STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                                       SELECTOR
+job.batch/helm-install-gateway-api-crd   Complete   1/1           24s        24m   helm         rancher/klipper-helm:v0.14.2-build20261207   batch.kubernetes.io/controller-uid=adec13f4-f954-40d4-889b-c8d04baeb891

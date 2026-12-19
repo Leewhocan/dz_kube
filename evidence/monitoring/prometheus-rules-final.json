@@ -1,0 +1,52 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "highload-anomalies",
+        "file": "/etc/config/alerting_rules.yml",
+        "rules": [
+          {
+            "state": "firing",
+            "name": "HighAnomalyRate",
+            "query": "sum(rate(anomalies_total[1m])) * 60 > 5",
+            "duration": 30,
+            "keepFiringFor": 0,
+            "labels": {
+              "service": "go-service",
+              "severity": "warning"
+            },
+            "annotations": {
+              "description": "Anomaly rate averaged over 1m is {{ $value | humanize }} per minute; threshold is 5/min.",
+              "summary": "High anomaly rate (> 5/min)"
+            },
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "HighAnomalyRate",
+                  "service": "go-service",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "description": "Anomaly rate averaged over 1m is 340.4 per minute; threshold is 5/min.",
+                  "summary": "High anomaly rate (> 5/min)"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-19T13:52:21.38167209Z",
+                "value": "3.403883918830461e+02"
+              }
+            ],
+            "health": "ok",
+            "evaluationTime": 0.00051798,
+            "lastEvaluation": "2026-12-19T13:58:21.328373067Z",
+            "type": "alerting"
+          }
+        ],
+        "interval": 15,
+        "limit": 0,
+        "evaluationTime": 0.000553329,
+        "lastEvaluation": "2026-12-19T13:58:21.328342042Z"
+      }
+    ]
+  }
+}

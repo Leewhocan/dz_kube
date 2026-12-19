@@ -1,0 +1,92 @@
+{
+  "base": "http://localhost:8080",
+  "started_at": "2026-12-19T13:40:18.297Z",
+  "checks": [
+    {
+      "name": "GET /healthz -> 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "health status ok/degraded",
+      "ok": true,
+      "detail": "status=ok"
+    },
+    {
+      "name": "POST /ingest -> 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "POST /ingest status=accepted",
+      "ok": true,
+      "detail": "{\"status\":\"accepted\",\"timestamp\":\"2026-12-19T13:40:18Z\",\"cpu\":42,\"rps\":1000,\"anomaly\":false,\"z_score\":0,\"window_mean\":0,"
+    },
+    {
+      "name": "GET /analyze -> 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "GET /analyze has rolling_avg",
+      "ok": true,
+      "detail": "rolling_avg=0"
+    },
+    {
+      "name": "GET /analyze has recent_anomalies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /analyze reports cache",
+      "ok": true,
+      "detail": "{\"enabled\":true,\"healthy\":true}"
+    },
+    {
+      "name": "GET /metrics -> 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "GET /metrics contains http_requests_total",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /readyz -> 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "errors": [],
+  "statuses": {
+    "healthz": 200,
+    "ingest": 200,
+    "analyze": 200,
+    "metrics": 200,
+    "readyz": 200
+  },
+  "finished_at": "2026-12-19T13:40:18.374Z",
+  "ok": true,
+  "cache": {
+    "enabled": true,
+    "healthy": true
+  },
+  "health": {
+    "status": "ok",
+    "degraded": false,
+    "version": "1.0.0",
+    "instance": "go-service-66b9777cbb-zx827",
+    "uptime_seconds": 15.347601072,
+    "cache": {
+      "enabled": true,
+      "healthy": true
+    }
+  },
+  "latency_ms": {
+    "healthz": 10.913,
+    "ingest": 3.702,
+    "analyze": 1.821,
+    "metrics": 5.461
+  }
+}

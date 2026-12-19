@@ -1,0 +1,22 @@
+LAST SEEN   TYPE      REASON                         OBJECT                               MESSAGE
+2m23s       Normal    Scheduled                      pod/redis-master-0                   Successfully assigned highload/redis-master-0 to highload-k3s
+8s          Normal    Scheduled                      pod/go-service-66b9777cbb-zx827      Successfully assigned highload/go-service-66b9777cbb-zx827 to highload-k3s
+8s          Normal    Scheduled                      pod/go-service-66b9777cbb-g22bc      Successfully assigned highload/go-service-66b9777cbb-g22bc to highload-k3s
+2m24s       Normal    SuccessfulCreate               statefulset/redis-master             Create Pod redis-master-0 in StatefulSet redis-master successful
+2m24s       Normal    NoPods                         poddisruptionbudget/redis-master     No matching pods found
+2m24s       Normal    Pulling                        pod/redis-master-0                   Pulling image "docker.io/bitnami/redis:latest"
+2m16s       Normal    Started                        pod/redis-master-0                   Container started
+2m16s       Normal    Created                        pod/redis-master-0                   Container created
+2m16s       Normal    Pulled                         pod/redis-master-0                   Successfully pulled image "docker.io/bitnami/redis:latest" in 7.465s (7.465s including waiting). Image size: 49908245 bytes.
+9s          Normal    Pulled                         pod/go-service-66b9777cbb-zx827      Container image "go-service:local" already present on machine and can be accessed by the pod
+9s          Normal    ScalingReplicaSet              deployment/go-service                Scaled up replica set go-service-66b9777cbb from 0 to 2
+9s          Warning   FailedGetResourceMetric        horizontalpodautoscaler/go-service   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+9s          Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/go-service   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+9s          Normal    Sync                           ingress/go-service                   Scheduled for sync
+9s          Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-g22bc
+9s          Normal    SuccessfulCreate               replicaset/go-service-66b9777cbb     Created pod: go-service-66b9777cbb-zx827
+9s          Normal    Created                        pod/go-service-66b9777cbb-zx827      Container created
+9s          Normal    Created                        pod/go-service-66b9777cbb-g22bc      Container created
+9s          Normal    Pulled                         pod/go-service-66b9777cbb-g22bc      Container image "go-service:local" already present on machine and can be accessed by the pod
+8s          Normal    Started                        pod/go-service-66b9777cbb-zx827      Container started
+8s          Normal    Started                        pod/go-service-66b9777cbb-g22bc      Container started

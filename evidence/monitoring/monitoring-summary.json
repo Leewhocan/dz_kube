@@ -1,0 +1,174 @@
+{
+  "started_at": "2026-12-19T13:41:41.441Z",
+  "checks": [
+    {
+      "name": "Prometheus: go-service targets present",
+      "ok": true,
+      "detail": "targets=2"
+    },
+    {
+      "name": "Prometheus: all go-service targets UP",
+      "ok": true,
+      "detail": "up=2/2"
+    },
+    {
+      "name": "Prometheus: HighAnomalyRate rule loaded",
+      "ok": true,
+      "detail": "rules=HighAnomalyRate"
+    },
+    {
+      "name": "Prometheus: HighAnomalyRate rule expression mentions anomalies_total and > 5",
+      "ok": true,
+      "detail": "sum(rate(anomalies_total[1m])) * 60 > 5"
+    },
+    {
+      "name": "Prometheus: Alertmanager discovered",
+      "ok": true,
+      "detail": "[{\"url\":\"http://prometheus-alertmanager.monitoring.svc.cluster.local:9093/api/v2/alerts\"}]"
+    },
+    {
+      "name": "Prometheus: alerts endpoint reachable",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Prometheus: query up{job=\"go-service\"} returns series",
+      "ok": true,
+      "detail": "series=2"
+    },
+    {
+      "name": "Alertmanager: API reachable",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Alertmanager: API /alerts reachable",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Grafana: health ok",
+      "ok": true,
+      "detail": "{\n  \"database\": \"ok\",\n  \"version\": \"12.3.1\",\n  \"commit\": \"3a1c80ca7ce612f309fdc99338dd3c5e486339be\"\n}"
+    },
+    {
+      "name": "Grafana: Prometheus datasource provisioned",
+      "ok": true,
+      "detail": "[{\"name\":\"Prometheus\",\"uid\":\"prometheus\",\"type\":\"prometheus\",\"url\":\"http://prometheus-server.monitoring.svc.cluster.local\",\"isDefault\":true}]"
+    },
+    {
+      "name": "Grafana: Prometheus datasource URL points to prometheus-server",
+      "ok": true,
+      "detail": "http://prometheus-server.monitoring.svc.cluster.local"
+    },
+    {
+      "name": "Grafana: 3 provisioned dashboards found",
+      "ok": true,
+      "detail": "found=highload-anomalies,highload-latency,highload-rps"
+    },
+    {
+      "name": "Grafana: dashboard highload-rps readable",
+      "ok": true,
+      "detail": "HTTP 200, panels=8"
+    },
+    {
+      "name": "Grafana: anonymous viewer can read dashboards",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Grafana: dashboard highload-latency readable",
+      "ok": true,
+      "detail": "HTTP 200, panels=8"
+    },
+    {
+      "name": "Grafana: dashboard highload-anomalies readable",
+      "ok": true,
+      "detail": "HTTP 200, panels=8"
+    },
+    {
+      "name": "Grafana: datasource proxy query succeeds",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Grafana: datasource query returns go-service series",
+      "ok": true,
+      "detail": "series=2"
+    }
+  ],
+  "errors": [],
+  "prometheus": {
+    "targets_total": 3,
+    "go_service_targets": 2,
+    "go_service_up": 2,
+    "go_service_targets_detail": [
+      {
+        "instance": "10.42.0.13:8080",
+        "pod": "go-service-66b9777cbb-4djsj",
+        "scrapeUrl": "http://10.42.0.13:8080/metrics",
+        "lastScrape": "2026-12-19T13:41:40.431480418Z",
+        "health": "up"
+      },
+      {
+        "instance": "10.42.0.14:8080",
+        "pod": "go-service-66b9777cbb-mfvst",
+        "scrapeUrl": "http://10.42.0.14:8080/metrics",
+        "lastScrape": "2026-12-19T13:41:39.277095549Z",
+        "health": "up"
+      }
+    ],
+    "rules": [
+      {
+        "group": "highload-anomalies",
+        "name": "HighAnomalyRate",
+        "state": "inactive",
+        "health": "ok",
+        "query": "sum(rate(anomalies_total[1m])) * 60 > 5"
+      }
+    ],
+    "active_alertmanagers": [
+      "http://prometheus-alertmanager.monitoring.svc.cluster.local:9093/api/v2/alerts"
+    ],
+    "firing_alerts": [],
+    "query_up_series": 2,
+    "alert_series": []
+  },
+  "alertmanager": {
+    "version": "0.35.1",
+    "cluster_status": "ready",
+    "alerts": []
+  },
+  "grafana": {
+    "datasources": [
+      {
+        "name": "Prometheus",
+        "uid": "prometheus",
+        "type": "prometheus",
+        "url": "http://prometheus-server.monitoring.svc.cluster.local",
+        "isDefault": true
+      }
+    ],
+    "dashboards": [
+      {
+        "uid": "highload-anomalies",
+        "title": "Highload Go - Anomalies & Alerts",
+        "url": "/d/highload-anomalies/highload-go-anomalies-and-alerts"
+      },
+      {
+        "uid": "highload-latency",
+        "title": "Highload Go - Latency",
+        "url": "/d/highload-latency/highload-go-latency"
+      },
+      {
+        "uid": "highload-rps",
+        "title": "Highload Go - RPS & Replicas",
+        "url": "/d/highload-rps/highload-go-rps-and-replicas"
+      }
+    ],
+    "anonymous_dashboard_access": 200,
+    "anonymous_page_status": 200
+  },
+  "finished_at": "2026-12-19T13:41:43.033Z",
+  "ok": true
+}

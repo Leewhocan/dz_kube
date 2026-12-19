@@ -1,0 +1,1 @@
+[{"id":1,"uid":"prometheus","orgId":1,"name":"Prometheus","type":"prometheus","typeName":"Prometheus","typeLogoUrl":"public/plugins/prometheus/img/prometheus_logo.svg","access":"proxy","url":"http://prometheus-server.monitoring.svc.cluster.local","user":"","database":"","basicAuth":false,"isDefault":true,"jsonData":{"httpMethod":"POST","timeInterval":"5s"},"readOnly":true}]

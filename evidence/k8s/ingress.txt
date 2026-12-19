@@ -1,0 +1,2 @@
+NAME         CLASS   HOSTS   ADDRESS   PORTS   AGE
+go-service   nginx   *                 80      8s

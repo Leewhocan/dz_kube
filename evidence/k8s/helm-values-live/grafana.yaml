@@ -1,0 +1,69 @@
+admin:
+  existingSecret: grafana-admin
+  passwordKey: admin-password
+  userKey: admin-user
+grafana.ini:
+  analytics:
+    check_for_updates: false
+    reporting_enabled: false
+  auth.anonymous:
+    enabled: true
+    org_name: Main Org.
+    org_role: Viewer
+  log:
+    level: info
+    mode: console
+  security:
+    allow_embedding: true
+persistence:
+  enabled: false
+replicas: 1
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+service:
+  port: 80
+  targetPort: 3000
+  type: ClusterIP
+sidecar:
+  alerts:
+    enabled: false
+  dashboards:
+    enabled: true
+    folder: /tmp/dashboards
+    label: grafana_dashboard
+    labelValue: "1"
+    provider:
+      allowUiUpdates: false
+      disableDelete: false
+      folder: ""
+      name: sidecarProvider
+      orgid: 1
+      type: file
+    resource: configmap
+    searchNamespace: null
+  datasources:
+    enabled: true
+    label: grafana_datasource
+    labelValue: "1"
+    resource: configmap
+    searchNamespace: null
+  image:
+    registry: quay.io
+    repository: kiwigrid/k8s-sidecar
+    tag: 2.5.0
+  notifiers:
+    enabled: false
+  plugins:
+    enabled: false
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 10m
+      memory: 32Mi

@@ -1,0 +1,21 @@
+NAME                                    READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+pod/grafana-9d6784745-z997r             3/3     Running   0          20m   10.42.0.10   highload-k3s   <none>           <none>
+pod/prometheus-alertmanager-0           2/2     Running   0          21m   10.42.0.9    highload-k3s   <none>           <none>
+pod/prometheus-server-6d495f7d5-6ht6n   2/2     Running   0          21m   10.42.0.8    highload-k3s   <none>           <none>
+
+NAME                                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/grafana                            ClusterIP   10.43.52.147    <none>        80/TCP     20m   app.kubernetes.io/instance=grafana,app.kubernetes.io/name=grafana
+service/prometheus-alertmanager            ClusterIP   10.43.76.208    <none>        9093/TCP   21m   app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=alertmanager
+service/prometheus-alertmanager-headless   ClusterIP   None            <none>        9093/TCP   21m   app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=alertmanager
+service/prometheus-server                  ClusterIP   10.43.181.224   <none>        80/TCP     21m   app.kubernetes.io/component=server,app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=prometheus
+
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS                                             IMAGES                                                                                                   SELECTOR
+deployment.apps/grafana             1/1     1            1           20m   grafana-sc-dashboard,grafana-sc-datasources,grafana    quay.io/kiwigrid/k8s-sidecar:2.5.0,quay.io/kiwigrid/k8s-sidecar:2.5.0,docker.io/grafana/grafana:12.3.1   app.kubernetes.io/instance=grafana,app.kubernetes.io/name=grafana
+deployment.apps/prometheus-server   1/1     1            1           21m   prometheus-server-configmap-reload,prometheus-server   quay.io/prometheus-operator/prometheus-config-reloader:v0.96.0,quay.io/prometheus/prometheus:v3.17.0     app.kubernetes.io/component=server,app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=prometheus
+
+NAME                                          DESIRED   CURRENT   READY   AGE   CONTAINERS                                             IMAGES                                                                                                   SELECTOR
+replicaset.apps/grafana-9d6784745             1         1         1       20m   grafana-sc-dashboard,grafana-sc-datasources,grafana    quay.io/kiwigrid/k8s-sidecar:2.5.0,quay.io/kiwigrid/k8s-sidecar:2.5.0,docker.io/grafana/grafana:12.3.1   app.kubernetes.io/instance=grafana,app.kubernetes.io/name=grafana,pod-template-hash=9d6784745
+replicaset.apps/prometheus-server-6d495f7d5   1         1         1       21m   prometheus-server-configmap-reload,prometheus-server   quay.io/prometheus-operator/prometheus-config-reloader:v0.96.0,quay.io/prometheus/prometheus:v3.17.0     app.kubernetes.io/component=server,app.kubernetes.io/instance=prometheus,app.kubernetes.io/name=prometheus,pod-template-hash=6d495f7d5
+
+NAME                                       READY   AGE   CONTAINERS                                   IMAGES
+statefulset.apps/prometheus-alertmanager   1/1     21m   alertmanager-configmap-reload,alertmanager   quay.io/prometheus-operator/prometheus-config-reloader:v0.96.0,quay.io/prometheus/alertmanager:v0.35.1

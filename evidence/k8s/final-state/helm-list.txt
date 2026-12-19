@@ -1,0 +1,7 @@
+NAME           	NAMESPACE    	REVISION	UPDATED                                	STATUS  	CHART                	APP VERSION
+gateway-api-crd	kube-system  	1       	2026-12-19 13:36:33.318650328 +0000 UTC	deployed	gateway-api-crd-1.7.1	v1.7.0     
+grafana        	monitoring   	1       	2026-12-19 16:39:11.6181348 +0300 MSK  	deployed	grafana-10.5.15      	12.3.1     
+ingress-nginx  	ingress-nginx	1       	2026-12-19 16:36:46.3511792 +0300 MSK  	deployed	ingress-nginx-4.15.1 	1.15.1     
+metrics-server 	kube-system  	1       	2026-12-19 16:37:06.0127568 +0300 MSK  	deployed	metrics-server-3.14.0	0.9.0      
+prometheus     	monitoring   	1       	2026-12-19 16:38:25.2341649 +0300 MSK  	deployed	prometheus-31.3.1    	v3.17.0    
+redis          	highload     	1       	2026-12-19 16:37:46.8018551 +0300 MSK  	deployed	redis-28.3.20        	8.10.5     

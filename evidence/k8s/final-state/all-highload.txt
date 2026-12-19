@@ -1,0 +1,24 @@
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE           NOMINATED NODE   READINESS GATES
+pod/go-service-66b9777cbb-2kpwg   1/1     Running   0          7m6s    10.42.0.26   highload-k3s   <none>           <none>
+pod/go-service-66b9777cbb-4djsj   1/1     Running   0          19m     10.42.0.13   highload-k3s   <none>           <none>
+pod/go-service-66b9777cbb-4gg27   1/1     Running   0          7m36s   10.42.0.25   highload-k3s   <none>           <none>
+pod/go-service-66b9777cbb-mfvst   1/1     Running   0          19m     10.42.0.14   highload-k3s   <none>           <none>
+pod/go-service-66b9777cbb-zfhcl   1/1     Running   0          7m36s   10.42.0.24   highload-k3s   <none>           <none>
+pod/redis-master-0                1/1     Running   0          22m     10.42.0.7    highload-k3s   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/go-service       ClusterIP   10.43.48.228   <none>        80/TCP     20m   app.kubernetes.io/name=go-service
+service/redis-headless   ClusterIP   None           <none>        6379/TCP   22m   app.kubernetes.io/instance=redis,app.kubernetes.io/name=redis
+service/redis-master     ClusterIP   10.43.79.240   <none>        6379/TCP   22m   app.kubernetes.io/component=master,app.kubernetes.io/instance=redis,app.kubernetes.io/name=redis
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES             SELECTOR
+deployment.apps/go-service   5/5     5            5           20m   go-service   go-service:local   app.kubernetes.io/name=go-service
+
+NAME                                    DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES             SELECTOR
+replicaset.apps/go-service-66b9777cbb   5         5         5       20m   go-service   go-service:local   app.kubernetes.io/name=go-service,pod-template-hash=66b9777cbb
+
+NAME                            READY   AGE   CONTAINERS   IMAGES
+statefulset.apps/redis-master   1/1     22m   redis        docker.io/bitnami/redis:latest
+
+NAME                                             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/go-service   Deployment/go-service   cpu: 6%/70%   2         5         5          8m38s

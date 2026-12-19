@@ -1,0 +1,144 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: go-service
+  namespace: highload
+  labels:
+    app.kubernetes.io/name: go-service
+    app.kubernetes.io/part-of: highload-go
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-service
+  namespace: highload
+  labels:
+    app.kubernetes.io/name: go-service
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: highload-go
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: go-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: go-service
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: highload-go
+    spec:
+      serviceAccountName: go-service
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: go-service
+          image: go-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: pprof
+              containerPort: 6060
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: go-service-config
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-auth
+                  key: redis-password
+            - name: INSTANCE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: VERSION
+              value: "1.0.0"
+            - name: GOMEMLIMIT
+              value: "180MiB"
+            - name: GOMAXPROCS
+              value: "2"
+          resources:
+            requests:
+              cpu: "20m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 1
+            timeoutSeconds: 1
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 3
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-service
+  namespace: highload
+  labels:
+    app.kubernetes.io/name: go-service
+    app.kubernetes.io/part-of: highload-go
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: go-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: go-service
+  namespace: highload
+  labels:
+    app.kubernetes.io/name: go-service
+    app.kubernetes.io/part-of: highload-go
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: go-service
