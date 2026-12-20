@@ -282,21 +282,11 @@ deploy/monitoring/      3 JSON-дашборда и datasource
 loadtest/               locustfile.py, k8s-манифесты Locust, результаты локальных прогонов
 scripts/                PowerShell-скрипты запуска/развёртывания/тестов, node-скрипты проверок
 evidence/               все материалы (go, docker, k8s, monitoring, loadtest, env)
-report/                 отчёт по ГОСТ 7.32-2017 (DOCX/PDF), презентация (PPTX/PDF), assets
 docs/                   архитектура, методика нагрузочного теста, platform-decision
 tools/                  локальные toolchain-бинарники и кэши (в .gitignore, не коммитятся)
 ```
 
-## Отчёт и презентация
 
-* `report/report.docx` и `report/report.pdf` — 13 страниц, оформление по ГОСТ 7.32-2017:
-  Times New Roman 12 пт, полуторный интервал, абзацный отступ 1,25 см, поля 30/15/20/20 мм,
-  титульный лист, реферат, содержание, введение, три раздела, заключение, список источников
-  и приложение. `report/report.md` — текстовая версия.
-* `report/slides.pptx` — 13 слайдов (16:9, заметки докладчика), `report/slides.pdf` — PDF-версия.
-* `docs/loadtest.md` — методика, калибровки, до/после, ограничения.
-* `docs/platform-decision.md` — почему K3s и как повторить на Kind/Minikube.
-* `evidence/env/environment.txt` — окружение; `evidence/README.md` — карта материалов.
 
 ## Ограничения
 
