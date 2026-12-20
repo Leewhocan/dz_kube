@@ -10,10 +10,10 @@
 | K3s в Docker | `docker run ... rancher/k3s:v1.37.4-k3s1 server ...` | успешно; API 6443 и NodePort 30080 проброшены на localhost; кластер v1.37.4+k3s1, node Ready |
 
 Логи: `evidence/k8s/kind-create.log`, `evidence/k8s/kind-load-image.log`,
-`evidence/k8s/minikube-create.log`. Контекст: Windows 11, Docker Desktop 29.2.1,
-DSH-песочница; прямой `docker` работает, но процессы, запущенные *через* kind/minikube,
-получают отказ доступа к named pipe. Это ограничение среды, а не ошибка конфигурации
-Kind/Minikube: конфиг Kind валиден, values и манифесты от кластера не зависят.
+`evidence/k8s/minikube-create.log`. Контекст: Windows 11, Docker Desktop 29.2.1;
+прямой `docker` работает, но процессы, запущенные *через* kind/minikube,
+получают отказ доступа к named pipe. Это ограничение вложенной контейнеризации,
+а не ошибка конфигурации Kind/Minikube: конфиг Kind валиден, values и манифесты от кластера не зависят.
 
 ## Что использовано
 
@@ -41,7 +41,7 @@ docker run -d --name highload-k3s --hostname highload-k3s --privileged --restart
 
 ## Как повторить на обычной машине
 
-### Kind (рекомендуется, если нет ограничений песочницы)
+### Kind (рекомендуется в обычной среде)
 
 ```bash
 kind create cluster --name highload --config deploy/k8s/kind-config.yaml
@@ -57,7 +57,7 @@ ingress-nginx). `make platform` применяет namespaces/secrets/ConfigMap 
 ingress-nginx 4.15.1, metrics-server 3.14.0, redis 28.3.20, prometheus 31.3.1,
 grafana 10.5.15. `make deploy` применяет приложение, HPA и Ingress.
 
-Kind-путь в этой DSH-сессии **не проверялся** из-за описанного отказа; он подготовлен
+Kind-путь в ходе этой работы **не проверялся** из-за описанного отказа; он подготовлен
 по тем же values/манифестам, что прошли проверку на K3s.
 
 ### Minikube
@@ -87,7 +87,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1
 powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1 -Remove
 ```
 
-В DSH-сессии для Docker-команд требовался режим с расширенными правами; на обычной
+В используемой среде для Docker-команд требовался режим с расширенными правами; на обычной
 машине достаточно запущенного Docker Desktop.
 
 ## Что это значит для оценки
@@ -96,5 +96,5 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1 -Remove
 в нём работают Deployment (2 реплики), HPA, Ingress NGINX, Redis (Helm), Prometheus,
 Alertmanager, Grafana и metrics-server. Отклонение только в способе поднять кластер
 (не Kind/Minikube, а K3s в Docker) и задокументировано; Kind-конфиг и Makefile
-приложены. Если преподаватель требует именно Kind, на машине без песочницы достаточно
-выполнить раздел «Kind» выше — приложение, YAML и Helm-values не меняются.
+приложены. Если преподаватель требует именно Kind, на машине без ограничений вложенной
+контейнеризации достаточно выполнить раздел «Kind» выше — приложение, YAML и Helm-values не меняются.

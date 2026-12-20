@@ -1,13 +1,16 @@
-DOCX: paragraphs=107 tables=8 inline_images=3 words=3044
-DOCX page count from office_convert: 9 (see report build log)
+DOCX: paragraphs=108 tables=5 inline_images=3 words=2320
+DOCX/PDF page count (report/meta.json): 13 (GOST 7.32-2017)
 PPTX: slides=13 slides_with_notes=13 pictures=3 size=12191695x6858000 EMU
 PPTX page count from office_convert: 13
-FILE report.docx: OK bytes=298413
-FILE report.pdf: OK bytes=514105 magic=b'%PDF-'
-FILE report.md: OK bytes=33958
-FILE slides.pptx: OK bytes=330625
-FILE slides.pdf: OK bytes=1136523 magic=b'%PDF-'
+FILE report.docx: OK bytes=298392
+FILE report.pdf: OK bytes=433775 magic=b'%PDF-'
+FILE report.md: OK bytes=28953
+FILE slides.pptx: OK bytes=330601
+FILE slides.pdf: OK bytes=1137102 magic=b'%PDF-'
 FILE slides.md: OK bytes=1979
+FILE assets/architecture.png: OK bytes=84876
+FILE toc-pages.json: OK bytes=993
+FILE meta.json: OK bytes=21
 EVIDENCE evidence/loadtest/final-k8s/final_stats.csv: OK
 EVIDENCE evidence/loadtest/final-k8s/final_stats_history.csv: OK
 EVIDENCE evidence/loadtest/final-k8s/hpa-monitor.csv: OK

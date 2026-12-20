@@ -1,564 +1,547 @@
 #!/usr/bin/env python3
-"""Build report/report.docx and its Markdown companion report/report.md."""
+"""Build report/report.docx (GOST 7.32-2017 style) and report/report.md.
+
+The static table of contents uses page numbers from report/toc-pages.json if it
+exists. After converting the DOCX to PDF, scripts/update_report_meta.py reads the
+PDF and refreshes toc-pages.json + meta.json; running this script again makes the
+DOCX/PDF page numbers consistent.
+"""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor
+from docx.shared import Cm, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT_DIR = ROOT / "report"
-REPORT_DIR.mkdir(parents=True, exist_ok=True)
+ASSETS = REPORT_DIR / "assets"
+MON = ROOT / "evidence" / "monitoring"
 DOCX_PATH = REPORT_DIR / "report.docx"
 MD_PATH = REPORT_DIR / "report.md"
-MON = ROOT / "evidence" / "monitoring"
+TOC_MAP_PATH = REPORT_DIR / "toc-pages.json"
+META_PATH = REPORT_DIR / "meta.json"
+TOC_ENTRIES_PATH = REPORT_DIR / "toc-entries.json"
 
-NAVY = RGBColor(0x1F, 0x3A, 0x5F)
-TEAL = RGBColor(0x0E, 0x6B, 0x75)
-GRAY = RGBColor(0x59, 0x5F, 0x69)
-LIGHT = "EAF1F7"
-HEADER_FILL = "1F3A5F"
+toc_map = json.loads(TOC_MAP_PATH.read_text(encoding="utf-8")) if TOC_MAP_PATH.exists() else {}
+meta = json.loads(META_PATH.read_text(encoding="utf-8")) if META_PATH.exists() else {"pages": 00}
+PAGES = meta.get("pages", "00")
 
-md_parts: list[str] = []
-table_no = 0
-figure_no = 0
+TOTAL_TABLES = 5
+TOTAL_FIGURES = 3
+TOTAL_SOURCES = 12
+TOTAL_APPENDICES = 1
+
+# Table of contents entries. The same strings are used for the headings.
+TOC = [
+    ("struct", "ВВЕДЕНИЕ"),
+    ("section", "1 Архитектура и реализация сервиса"),
+    ("subsection", "1.1 Архитектура и поток данных"),
+    ("subsection", "1.2 Реализация Go-сервиса"),
+    ("subsection", "1.3 Оценка качества аналитической модели"),
+    ("section", "2 Контейнеризация, развертывание и мониторинг"),
+    ("subsection", "2.1 Контейнеризация"),
+    ("subsection", "2.2 Развертывание в Kubernetes"),
+    ("subsection", "2.3 Мониторинг и оповещение"),
+    ("section", "3 Нагрузочное тестирование и анализ результатов"),
+    ("subsection", "3.1 Методика испытаний"),
+    ("subsection", "3.2 Результаты нагрузочного тестирования"),
+    ("subsection", "3.3 Анализ результатов и трудности"),
+    ("struct", "ЗАКЛЮЧЕНИЕ"),
+    ("struct", "СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ"),
+    ("struct", "ПРИЛОЖЕНИЕ А"),
+]
+TOC_ENTRIES_PATH.write_text(json.dumps([t for _, t in TOC], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+md: list[str] = []
+
+doc = Document()
+section = doc.sections[0]
+section.page_width = Cm(21.0)
+section.page_height = Cm(29.7)
+section.left_margin = Cm(3.0)
+section.right_margin = Cm(1.5)
+section.top_margin = Cm(2.0)
+section.bottom_margin = Cm(2.0)
+section.header_distance = Cm(1.0)
+section.footer_distance = Cm(1.0)
+
+styles = doc.styles
+normal = styles["Normal"]
+normal.font.name = "Times New Roman"
+normal.font.size = Pt(12)
+normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
+normal.paragraph_format.line_spacing = 1.5
+normal.paragraph_format.space_before = Pt(0)
+normal.paragraph_format.space_after = Pt(0)
+normal.paragraph_format.first_line_indent = Cm(1.25)
+normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+doc.core_properties.title = "Разработка и развертывание высоконагруженного сервиса с ИИ-оптимизацией на Go в Kubernetes"
+doc.core_properties.author = "Никитос"
+doc.core_properties.subject = "Отчет о выполнении учебного проекта"
+doc.core_properties.language = "ru-RU"
 
 
-def set_run_font(run, name: str, size: float | None = None, bold: bool | None = None, color=None):
-    run.font.name = name
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), name)
+def set_run(run, size=None, bold=None):
+    run.font.name = "Times New Roman"
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
     if size is not None:
         run.font.size = Pt(size)
     if bold is not None:
         run.bold = bold
-    if color is not None:
-        run.font.color.rgb = color
+    return run
 
 
-def rich_runs(paragraph, text: str, size: float | None = None, bold_all: bool = False):
-    for i, part in enumerate(text.split("**")):
-        if not part:
-            continue
-        run = paragraph.add_run(part)
-        run.bold = bold_all or (i % 2 == 1)
-        if size is not None:
-            run.font.size = Pt(size)
-    return paragraph
+def add_footer_page_field(footer):
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.first_line_indent = Cm(0)
+    fld = OxmlElement("w:fldSimple")
+    fld.set(qn("w:instr"), "PAGE")
+    r = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+    rFonts = OxmlElement("w:rFonts")
+    rFonts.set(qn("w:ascii"), "Times New Roman")
+    rFonts.set(qn("w:hAnsi"), "Times New Roman")
+    rFonts.set(qn("w:eastAsia"), "Times New Roman")
+    rPr.append(rFonts)
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), "24")
+    rPr.append(sz)
+    r.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = "1"
+    r.append(t)
+    fld.append(r)
+    p._p.append(fld)
 
 
-def para(text: str, *, align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after: float = 4, size: float | None = None):
+section.different_first_page_header_footer = True
+add_footer_page_field(section.footer)
+
+
+def body(text):
     p = doc.add_paragraph()
-    p.alignment = align
-    p.paragraph_format.space_after = Pt(space_after)
-    rich_runs(p, text, size=size)
-    md_parts.append(text + "\n")
+    p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.first_line_indent = Cm(1.25)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    r = p.add_run(text)
+    set_run(r)
+    md.append(text + "\n")
     return p
 
 
-def heading(text: str, level: int = 1):
-    p = doc.add_heading(level=level)
-    run = p.add_run(text)
-    if level == 1:
-        set_run_font(run, "Calibri", 15, True, NAVY)
-        p.paragraph_format.space_before = Pt(12)
-        p.paragraph_format.space_after = Pt(4)
-        md_parts.append(f"\n## {text}\n")
-    else:
-        set_run_font(run, "Calibri", 11.5, True, TEAL)
-        p.paragraph_format.space_before = Pt(7)
-        p.paragraph_format.space_after = Pt(2)
-        md_parts.append(f"\n### {text}\n")
+def structural(title, page_break=True):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(12)
+    p.paragraph_format.keep_with_next = True
+    if page_break:
+        p.paragraph_format.page_break_before = True
+    r = p.add_run(title.upper())
+    set_run(r, 14, True)
+    md.append(f"## {title.upper()}\n")
     return p
 
 
-def bullets(items: list[str]):
-    for item in items:
-        p = doc.add_paragraph(style="List Bullet")
-        p.paragraph_format.space_after = Pt(2)
-        rich_runs(p, item)
-        md_parts.append(f"- {item}")
-    md_parts.append("")
+def section_heading(title):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(1.25)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(8)
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.page_break_before = True
+    r = p.add_run(title)
+    set_run(r, 14, True)
+    md.append(f"## {title}\n")
+    return p
 
 
-def shade(cell, fill: str):
-    tcPr = cell._tc.get_or_add_tcPr()
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:val"), "clear")
-    shd.set(qn("w:color"), "auto")
-    shd.set(qn("w:fill"), fill)
-    tcPr.append(shd)
+def subsection_heading(title):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(1.25)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_before = Pt(10)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(title)
+    set_run(r, 12, True)
+    md.append(f"### {title}\n")
+    return p
 
 
-def set_cell_text(cell, text: str, *, bold: bool = False, size: float = 8.5, color=None, align=WD_ALIGN_PARAGRAPH.LEFT):
-    cell.text = ""
-    p = cell.paragraphs[0]
-    p.alignment = align
-    p.paragraph_format.space_after = Pt(1)
-    p.paragraph_format.space_before = Pt(1)
-    run = p.add_run(str(text))
-    set_run_font(run, "Calibri", size, bold, color)
+def table_caption(caption):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(caption)
+    set_run(r, 12)
+    md.append(f"**{caption}**\n")
 
 
-def table(headers: list[str], rows: list[list[str]], widths: list[float], caption: str = ""):
-    global table_no
-    table_no += 1
-    if caption:
-        cap = doc.add_paragraph()
-        cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        cap.paragraph_format.space_before = Pt(5)
-        cap.paragraph_format.space_after = Pt(2)
-        run = cap.add_run(f"Таблица {table_no}. {caption}")
-        set_run_font(run, "Calibri", 8.5, True, NAVY)
-        md_parts.append(f"\n**Таблица {table_no}. {caption}**\n")
+def add_table(caption, headers, rows, widths_cm, font_size=10.5):
+    table_caption(caption)
     t = doc.add_table(rows=1, cols=len(headers))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
     for i, h in enumerate(headers):
         cell = t.rows[0].cells[i]
-        set_cell_text(cell, h, bold=True, size=8.5, color=RGBColor(0xFF, 0xFF, 0xFF))
-        shade(cell, HEADER_FILL)
-    for r_idx, row in enumerate(rows):
+        cell.text = ""
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(1)
+        p.paragraph_format.space_after = Pt(1)
+        r = p.add_run(str(h))
+        set_run(r, font_size)
+        tcPr = cell._tc.get_or_add_tcPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), "F2F2F2")
+        tcPr.append(shd)
+    for row in rows:
         cells = t.add_row().cells
-        for i, v in enumerate(row):
-            set_cell_text(cells[i], v, size=8.5)
-            if r_idx % 2 == 1:
-                shade(cells[i], LIGHT)
+        for i, value in enumerate(row):
+            cell = cells[i]
+            cell.text = ""
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(1)
+            r = p.add_run(str(value))
+            set_run(r, font_size)
     for row in t.rows:
-        for i, width in enumerate(widths):
+        for i, width in enumerate(widths_cm):
             row.cells[i].width = Cm(width)
         trPr = row._tr.get_or_add_trPr()
-        cantSplit = OxmlElement("w:cantSplit")
-        trPr.append(cantSplit)
+        trPr.append(OxmlElement("w:cantSplit"))
     headerTrPr = t.rows[0]._tr.get_or_add_trPr()
     tblHeader = OxmlElement("w:tblHeader")
     tblHeader.set(qn("w:val"), "true")
     headerTrPr.append(tblHeader)
-    md_parts.append("| " + " | ".join(headers) + " |")
-    md_parts.append("|" + "|".join(["---"] * len(headers)) + "|")
-    for row in rows:
-        md_parts.append("| " + " | ".join(str(v) for v in row) + " |")
-    md_parts.append("")
+    # Spacer after the table.
     doc.add_paragraph().paragraph_format.space_after = Pt(0)
-    return t
+    md.append("| " + " | ".join(headers) + " |")
+    md.append("|" + "|".join(["---"] * len(headers)) + "|")
+    for row in rows:
+        md.append("| " + " | ".join(str(v) for v in row) + " |")
+    md.append("")
 
 
-def image(filename: str, width_cm: float, caption: str):
-    global figure_no
-    figure_no += 1
+def figure(path, caption, width_cm=16.0):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(4)
-    p.paragraph_format.space_after = Pt(1)
-    run = p.add_run()
-    run.add_picture(str(MON / filename), width=Cm(width_cm))
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run()
+    r.add_picture(str(path), width=Cm(width_cm))
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap.paragraph_format.space_after = Pt(5)
-    cr = cap.add_run(f"Рис. {figure_no}. {caption}")
-    set_run_font(cr, "Calibri", 8.5, False, GRAY)
-    cr.italic = True
-    md_parts.append(f"![Рис. {figure_no}. {caption}](../evidence/monitoring/{filename})\n")
-    return p
+    cap.paragraph_format.first_line_indent = Cm(0)
+    cap.paragraph_format.line_spacing = 1.0
+    cap.paragraph_format.space_before = Pt(0)
+    cap.paragraph_format.space_after = Pt(8)
+    cr = cap.add_run(caption)
+    set_run(cr, 12)
+    try:
+        rel = path.relative_to(REPORT_DIR).as_posix()
+    except ValueError:
+        try:
+            rel = "../" + path.relative_to(ROOT).as_posix()
+        except ValueError:
+            rel = path.as_posix()
+    md.append(f"![{caption}]({rel})\n")
 
 
-def code_block(text: str):
+def toc_entry(kind, title):
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(3)
-    p.paragraph_format.space_after = Pt(5)
-    p.paragraph_format.left_indent = Cm(0.2)
-    pPr = p._p.get_or_add_pPr()
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:val"), "clear")
-    shd.set(qn("w:color"), "auto")
-    shd.set(qn("w:fill"), "F2F4F7")
-    pPr.append(shd)
-    run = p.add_run(text)
-    set_run_font(run, "Consolas", 7.6)
-    md_parts.append("```text\n" + text + "\n```\n")
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(2)
+    if kind == "subsection":
+        p.paragraph_format.left_indent = Cm(0.75)
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16.3), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    page = toc_map.get(title, "00")
+    r = p.add_run(title)
+    set_run(r, 12)
+    r = p.add_run("\t" + str(page))
+    set_run(r, 12)
+    if kind == "subsection":
+        md.append("  - " + title + " — " + str(page))
+    else:
+        md.append("- " + title + " — " + str(page))
 
 
-def add_page_number_footer(footer):
-    p = footer.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("Страница ")
-    set_run_font(run, "Calibri", 8, False, GRAY)
-    for instr in ("PAGE",):
-        fld = OxmlElement("w:fldSimple")
-        fld.set(qn("w:instr"), instr)
-        r = OxmlElement("w:r")
-        rPr = OxmlElement("w:rPr")
-        sz = OxmlElement("w:sz"); sz.set(qn("w:val"), "16"); rPr.append(sz)
-        r.append(rPr)
-        t = OxmlElement("w:t"); t.text = "1"; r.append(t)
-        fld.append(r)
-        p._p.append(fld)
-    run = p.add_run(" из ")
-    set_run_font(run, "Calibri", 8, False, GRAY)
-    fld = OxmlElement("w:fldSimple")
-    fld.set(qn("w:instr"), "NUMPAGES")
-    r = OxmlElement("w:r"); rPr = OxmlElement("w:rPr"); sz = OxmlElement("w:sz"); sz.set(qn("w:val"), "16"); rPr.append(sz); r.append(rPr)
-    t = OxmlElement("w:t"); t.text = "1"; r.append(t); fld.append(r); p._p.append(fld)
+def title_page():
+    # GOST 7.32-2017 title page; replace the placeholders with the actual
+    # organisation, group, supervisor and city.
+    def c(text, size=12, bold=False, before=0, after=0, italic=False):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        r = p.add_run(text)
+        set_run(r, size, bold)
+        r.italic = italic
+        return p
 
+    c("МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ", 12)
+    c("РОССИЙСКОЙ ФЕДЕРАЦИИ", 12)
+    c("____________________________________________________________", 12, before=4)
+    c("(наименование образовательной организации)", 10)
+    c("Кафедра _________________________________________________", 12, before=10)
+    c("", 12, before=55)
+    c("ОТЧЁТ", 18, True)
+    c("о выполнении учебного проекта", 14)
+    c("«Разработка и развертывание высоконагруженного сервиса", 14, True, before=18)
+    c("с ИИ-оптимизацией на Go в Kubernetes»", 14, True)
+    c("", 12, before=55)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.left_indent = Cm(3.0)
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_after = Pt(6)
+    r = p.add_run("Выполнил: студент группы ____________  / Никитос /")
+    set_run(r, 12)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.left_indent = Cm(3.0)
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_after = Pt(6)
+    r = p.add_run("Руководитель: ______________________  / ______________ /")
+    set_run(r, 12)
+    c("", 12, before=70)
+    c("________________, 2026", 12)
 
-doc = Document()
-section = doc.sections[0]
-section.page_width = Cm(21.0)
-section.page_height = Cm(29.7)
-section.left_margin = Cm(2.0)
-section.right_margin = Cm(2.0)
-section.top_margin = Cm(1.8)
-section.bottom_margin = Cm(1.7)
-section.header_distance = Cm(0.9)
-section.footer_distance = Cm(0.8)
-
-styles = doc.styles
-normal = styles["Normal"]
-normal.font.name = "Calibri"
-normal.font.size = Pt(10.5)
-normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
-normal.paragraph_format.line_spacing = 1.12
-normal.paragraph_format.space_after = Pt(4)
-for name in ("List Bullet",):
-    st = styles[name]
-    st.font.name = "Calibri"
-    st.font.size = Pt(10.5)
-
-section.different_first_page_header_footer = True
-hp = section.header.paragraphs[0]
-hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-hr = hp.add_run("Учебный проект • высоконагруженный Go-сервис • 2026")
-set_run_font(hr, "Calibri", 8, False, GRAY)
-add_page_number_footer(section.footer)
-
-doc.core_properties.title = "Разработка и развертывание высоконагруженного сервиса с ИИ-оптимизацией на Go в Kubernetes"
-doc.core_properties.author = "Никитос"
-doc.core_properties.subject = "Учебный проект: Go, Kubernetes, мониторинг, нагрузочное тестирование"
 
 # ---------------------------------------------------------------------------
 # Title page
 # ---------------------------------------------------------------------------
-for _ in range(3):
-    doc.add_paragraph()
-p = doc.add_paragraph()
-p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = p.add_run("УЧЕБНЫЙ ПРОЕКТ")
-set_run_font(r, "Calibri", 12, True, TEAL)
-p = doc.add_paragraph()
-p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_before = Pt(14)
-p.paragraph_format.space_after = Pt(6)
-r = p.add_run("Разработка и развертывание\nвысоконагруженного сервиса\nс ИИ-оптимизацией на Go в Kubernetes")
-set_run_font(r, "Calibri", 25, True, NAVY)
-p = doc.add_paragraph()
-p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = p.add_run("Отчёт о выполнении проекта")
-set_run_font(r, "Calibri", 14, False, GRAY)
-
-for _ in range(2):
-    doc.add_paragraph()
-# Accent line / key result box
-t = doc.add_table(rows=1, cols=1)
-t.alignment = WD_TABLE_ALIGNMENT.CENTER
-cell = t.rows[0].cells[0]
-shade(cell, "EAF1F7")
-set_cell_text(cell, "1 854,79 RPS  •  p95 16 мс  •  0 ошибок  •  HPA 2 → 5 pod'ов\n3 дашборда  •  HighAnomalyRate firing  •  Docker-образ 20,6 МБ", size=10.5, bold=True, color=NAVY)
-
-for _ in range(3):
-    doc.add_paragraph()
-info = [
-    ("Автор", "Никитос"),
-    ("Дата", "19 декабря 2026 г."),
-    ("Стек", "Go 1.25/1.27, Docker, Kubernetes (K3s v1.37.4), Helm, NGINX Ingress, Redis, Prometheus, Grafana, Alertmanager, Locust"),
-    ("Репозиторий", "~/hw-highload-go"),
-]
-for label, value in info:
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.space_after = Pt(2)
-    p.paragraph_format.left_indent = Cm(2.6)
-    r = p.add_run(label + ": ")
-    set_run_font(r, "Calibri", 10, True, NAVY)
-    r = p.add_run(value)
-    set_run_font(r, "Calibri", 10, False, GRAY)
-p = doc.add_paragraph()
-p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_before = Pt(20)
-r = p.add_run("Содержание: введение • архитектура • Go-сервис и качество модели • контейнеризация • Kubernetes • мониторинг • нагрузочное тестирование • анализ трендов • трудности • выводы • источники • приложение")
-set_run_font(r, "Calibri", 8.5, False, GRAY)
-doc.add_page_break()
+title_page()
 
 # ---------------------------------------------------------------------------
-# 1. Introduction
+# Abstract
 # ---------------------------------------------------------------------------
-heading("1. Введение")
-para("Цель проекта — спроектировать, реализовать, развернуть и испытать под нагрузкой Go-сервис, который принимает поток телеметрии (CPU и RPS), в реальном времени считает скользящее среднее, обнаруживает аномалии z-score и предоставляет метрики для наблюдаемости. Сервис должен выдерживать не менее 1000 запросов в секунду, масштабироваться в Kubernetes и быть наблюдаемым через Prometheus, Grafana и Alertmanager.")
-para("Под «ИИ-оптимизацией» в рамках этого проекта понимается интерпретируемая онлайн-модель: rolling average как one-step-ahead прогноз и z-score как статистический детектор аномалий. Это не генеративный ИИ и не LLM; выбранный подход детерминирован, быстр (микросекунды на событие), не требует GPU и хорошо объясняется. Требования к качеству сформулированы измеримо: точность прогноза >70% и доля ложных срабатываний <10% на синтетических данных.")
-para("Проект выполнен полностью на реальном окружении. Все числа в отчёте взяты из сохранённых артефактов: JSON/CSV/логов, сырых ответов Prometheus API, результатов Locust и скриншотов Grafana. Репозиторий с исходниками, манифестами и доказательствами находится в ~/hw-highload-go; карта артефактов — в приложении А.")
-para("Ключевые результаты: финальный пятиминутный тест выдержал **556 410 запросов** с **0 ошибок** при **1 854,79 RPS**; p95 end-to-end составил **16 мс**, p99 — 21 мс; серверный p95 — **0,95 мс**; HPA масштабировал Deployment с 2 до 5 pod'ов; правило HighAnomalyRate перешло в firing и было доставлено в Alertmanager; Docker-образ занимает **20,6 МБ**; точность синтетического прогноза — **98,28%**, false positive rate — **7,68%**.")
+structural("РЕФЕРАТ", page_break=True)
+body(f"Отчёт: {PAGES} с., {TOTAL_TABLES} табл., {TOTAL_FIGURES} рис., {TOTAL_SOURCES} источников, {TOTAL_APPENDICES} приложение.")
+body("Ключевые слова: Go, Kubernetes, HPA, NGINX Ingress, Redis, Prometheus, Grafana, Alertmanager, Locust, rolling average, z-score, обнаружение аномалий, нагрузочное тестирование.")
+body("Объект разработки — высоконагруженный сервис приёма телеметрии, выполняющий онлайн-анализ потока событий. Цель работы — реализовать сервис на языке Go, развернуть его в Kubernetes и подтвердить работоспособность при нагрузке не менее 1000 запросов в секунду.")
+body("В работе реализованы: HTTP-интерфейс приёма и анализа телеметрии, кольцевой буфер на 50 событий, скользящее среднее, детектор аномалий на основе z-оценки с порогом 2σ, асинхронный воркер с каналом, Redis-кэш с деградацией при отказе, метрики Prometheus. Подготовлены Docker-образ, манифесты Kubernetes, Helm-values, дашборды Grafana и правило Alertmanager. Проведено пятиминутное нагрузочное тестирование через NGINX Ingress с 150 пользователями Locust. Получены 1 854,79 запроса в секунду, p95 16 мс и 0 ошибок; HPA масштабировал Deployment с 2 до 5 pod'ов; правило HighAnomalyRate перешло в состояние firing. Точность прогноза на синтетических данных составила 98,28 %, доля ложных срабатываний — 7,68 %.")
 
 # ---------------------------------------------------------------------------
-# 2. Architecture
+# Contents
 # ---------------------------------------------------------------------------
-heading("2. Архитектура")
-para("Сервис построен вокруг асинхронного конвейера обработки событий. HTTP-обработчик не выполняет тяжёлую работу: он валидирует запрос, кладёт событие в буферизованный канал и ждёт результат от единственного воркера. Воркер последовательно обновляет кольцевой буфер и метрики, а запись в Redis вынесена в отдельную goroutine и батчируется. Такая схема устраняет блокировки на сетевом I/O в hot path и даёт предсказуемую latency.")
-code_block(
-"""  Locust master + 2 worker pod'а (namespace loadtest, 150 users)\n"""
-"""                 |  HTTP: 90% POST /ingest, 10% GET /analyze\n"""
-"""                 v\n"""
-"""  NGINX Ingress (NodePort 30080 --> localhost:8080)\n"""
-"""                 |\n"""
-"""                 v\n"""
-"""  Service go-service :80  -->  Deployment go-service (2..5 pod'ов, HPA CPU 70%)\n"""
-"""                                   |                    |\n"""
-"""                                   | Redis (go-redis)   | /metrics scrapes (5 s)\n"""
-"""                                   v                    v\n"""
-"""                            redis-master-0      Prometheus + Alertmanager\n"""
-"""                                                     ^          |\n"""
-"""                                                     |          v\n"""
-"""                                                  Grafana   HighAnomalyRate > 5/min\n"""
-)
-para("Компоненты и их роли приведены в таблице 1. Kubernetes-развёртывание использует Helm для ingress-nginx, metrics-server, Redis (bitnami/redis), Prometheus и Grafana; приложение, HPA и Ingress описаны обычными YAML-манифестами и применяются через kubectl.")
-table(
-    ["Компонент", "Версия / поставка", "Роль"],
+structural("СОДЕРЖАНИЕ", page_break=True)
+for kind, title in TOC:
+    toc_entry(kind, title)
+
+# ---------------------------------------------------------------------------
+# Introduction
+# ---------------------------------------------------------------------------
+structural("ВВЕДЕНИЕ", page_break=True)
+body("Современные распределённые системы требуют непрерывного наблюдения за нагрузкой и своевременного выявления отклонений в работе. Рост числа запросов, неравномерность трафика и отказы отдельных компонентов приводят к деградации качества обслуживания, поэтому сервис должен не только обрабатывать поток телеметрии, но и обнаруживать аномалии в реальном времени, предоставлять метрики и масштабироваться автоматически.")
+body("Цель работы — разработать и развернуть высоконагруженный Go-сервис с онлайн-аналитикой аномалий и проверить его работоспособность при нагрузке не менее 1000 запросов в секунду. Для достижения цели решались задачи: реализовать HTTP API приёма и анализа событий; обеспечить кольцевой буфер на 50 событий, скользящее среднее и z-оценку с порогом 2σ; применить горутины и каналы для асинхронной обработки; подключить Redis-кэш с сохранением работоспособности при его недоступности; экспортировать метрики Prometheus; собрать компактный Docker-образ; подготовить манифесты Kubernetes, HPA, Ingress, Prometheus, Grafana и Alertmanager; выполнить нагрузочное тестирование и оценить достигнутые показатели.")
+body("В качестве ИИ-оптимизации в работе применена онлайн-статистическая модель: скользящее среднее используется как прогноз следующего значения, а z-оценка — как детектор аномалий. Модель не требует предварительного обучения, работает в потоковом режиме и допускает интерпретацию каждого решения. Оформление отчёта выполнено с учётом требований ГОСТ 7.32-2017 [1].")
+
+# ---------------------------------------------------------------------------
+# Section 1
+# ---------------------------------------------------------------------------
+section_heading("1 Архитектура и реализация сервиса")
+subsection_heading("1.1 Архитектура и поток данных")
+body("Сервис построен по схеме «HTTP-обработчик — буферизованный канал — воркер — аналитика — асинхронный кэш». Функциональная схема приведена на рисунке 1. Клиент отправляет телеметрию через NGINX Ingress; запросы распределяются между pod'ами Deployment go-service. Внутри каждого pod'а обработчик помещает событие в канал, воркер обновляет кольцевой буфер и метрики, а запись в Redis выполняется отдельной горутиной.")
+figure(ASSETS / "architecture.png", "Рисунок 1 – Схема взаимодействия компонентов", 15.0)
+body("Обработка события включает проверку JSON, расчёт z-оценки по предыдущему окну из 50 наблюдений и добавление значения в кольцевой буфер. Rolling average и прогноз следующего значения вычисляются по окну, включающему новое событие. При недоступности Redis сервис продолжает принимать телеметрию в памяти, а состояние здоровья переходит в degraded; это обеспечивает устойчивость к отказам кэша.")
+subsection_heading("1.2 Реализация Go-сервиса")
+body("Сервис реализован на стандартной библиотеке net/http с маршрутизацией по шаблонам Go 1.22+ [2]. Предусмотрены эндпоинты POST /ingest, GET /analyze, GET /metrics, GET /healthz и GET /readyz. Входные данные проверяются на обязательность полей, допустимые диапазоны, отсутствие неизвестных полей и корректность временной метки; тело запроса ограничено 1 МБ. При переполнении очереди возвращается код 503 с заголовком Retry-After, что реализует обратное давление вместо неограниченного роста памяти.")
+body("Аналитическое ядро содержит кольцевой буфер на 50 значений, вычисление среднего и выборочного стандартного отклонения, z-оценку и хранение последних аномалий. Если стандартное отклонение близко к нулю, а новое значение отличается от предыдущих, используется конечное значение z = 1000, чтобы ответ оставался корректным JSON. Горутина-воркер обрабатывает события последовательно, а результат возвращается через буферизованный канал ответа. Redis-клиент [11, 12] пишет события батчами через pipeline (RPUSH, LTRIM, EXPIRE, SET), что снижает накладные расходы и не блокирует обработку запросов.")
+body("Экспортируются метрики Prometheus [3]: http_requests_total, request_duration_seconds, anomalies_total, anomaly_rate, current_rps и rolling_avg, а также служебные счётчики Redis и кэша. Реализованы корректное завершение по SIGTERM, периодическое журналирование агрегатов и отдельный pprof-сервер на порту 6060. Объём исходного кода составляет 1714 строк без тестов; тесты занимают 413 строк и охватывают кольцевой буфер, z-оценку, граничные случаи и HTTP API.")
+subsection_heading("1.3 Оценка качества аналитической модели")
+body("Качество модели оценивалось на воспроизводимом синтетическом ряде из 5000 точек: базовая нагрузка 1000 RPS, медленная синусоида ±45, быстрая ±8 и гауссов шум со среднеквадратическим отклонением 18. Для оценки ложных срабатываний использовался ряд без инъекций аномалий; отдельный тест с 19 инъекциями (spike и drop) применялся для проверки полноты обнаружения. Точность прогноза определялась как 100 %·(1 − MAPE) на участке после прогрева окна; дополнительно измерялась доля прогнозов с ошибкой не более 10 %. Результаты приведены в таблице 1.")
+add_table(
+    "Таблица 1 – Показатели качества аналитической модели",
+    ["Показатель", "Значение", "Комментарий"],
     [
-        ["go-service", "Go 1.25 (сборка), собственный образ 20,6 МБ", "HTTP API, аналитика, метрики, pprof"],
-        ["Redis", "bitnami/redis 28.3.20 (Redis 8.10.5), Helm", "Кэш последних 50 событий и агрегат, TTL 1 ч"],
-        ["NGINX Ingress", "ingress-nginx 4.15.1 (controller 1.15.1), Helm", "Маршрутизация /ingest, /analyze, /metrics, /healthz"],
-        ["metrics-server", "3.14.0 (0.9.0), Helm", "CPU-метрики для HPA"],
-        ["Prometheus", "prometheus-community 31.3.1 (3.17.0), Helm", "Scrape go-service каждые 5 с, правила алертов"],
-        ["Alertmanager", "subchart 0.35.1", "Доставка алерта HighAnomalyRate"],
-        ["Grafana", "grafana/grafana 10.5.15 (12.3.1), Helm", "3 провижиненных дашборда, datasource Prometheus"],
-        ["Locust", "locustio/locust 2.48.0, 1 master + 2 worker pod'а", "Нагрузочный генератор (in-cluster)"],
+        ["Точность прогноза (1 − MAPE)", "98,28 %", "требование — более 70 %"],
+        ["MAPE", "1,72 %", "средняя абсолютная процентная ошибка"],
+        ["Прогноз с ошибкой не более 10 %", "100 %", "доля от 4950 оценённых точек"],
+        ["Доля ложных срабатываний", "7,68 %", "380 из 4950; требование — менее 10 %"],
+        ["Полнота обнаружения инъекций", "100 %", "19 из 19 аномалий"],
     ],
-    [2.7, 6.2, 8.1],
-    "Компоненты стенда",
+    [5.4, 3.0, 7.6],
 )
 
 # ---------------------------------------------------------------------------
-# 3. Go service
+# Section 2
 # ---------------------------------------------------------------------------
-heading("3. Go-сервис и качество модели")
-para("Сервис реализован на стандартной библиотеке net/http (Go 1.22+ pattern routing) без тяжёлых фреймворков. Код разделён на пакеты analytics, api, cache, config, metrics и service; точка входа — cmd/service/main.go. Всего 1 714 строк исходного кода без тестов и 413 строк тестов; требование «200–300+ строк» перевыполнено. Сборка и проверки: go build, go vet и go test — без ошибок; gofmt не находит отклонений.")
-bullets([
-    "**HTTP API.** POST /ingest принимает JSON {timestamp, cpu, rps}; timestamp — Unix-секунды, миллисекунды, RFC3339 или отсутствует; неизвестные поля, NaN/Inf, неверные диапазоны и несколько JSON-объектов отклоняются. GET /analyze возвращает rolling average, прогноз, статистику окна, последние 20 аномалий и состояние кэша; GET /metrics — Prometheus-экспозицию; GET /healthz и /readyz — состояние процесса.",
-    "**Аналитика.** Кольцевой буфер хранит 50 значений RPS. Rolling average считается по окну с новым событием; z-score — по предыдущему окну: z=(x−μ)/σ, σ — выборочное стандартное отклонение, |z|>2.0 — аномалия. Первые 10 событий — прогрев. Это не даёт выбросу замаскировать себя за счёт раздутого σ. Для постоянного окна и отличного значения используется конечный z=1000, чтобы JSON оставался корректным.",
-    "**Конкурентность.** Goroutine-воркер читает из канала ingestCh (16 384); результат возвращается через буферизованный reply-канал. Cache writer батчит записи (250 мс / до 512) и пишет в Redis pipeline (RPUSH, LTRIM, EXPIRE, SET). Переполнение очереди ingest → 503 + Retry-After (backpressure). При недоступности Redis ingest продолжает работать в памяти; /healthz возвращает degraded, redis_up=0.",
-    "**Метрики.** http_requests_total (method, route, status), request_duration_seconds (гистограмма), anomalies_total, anomaly_rate, current_rps, rolling_avg; дополнительно ingest_events_total, redis_up, redis_errors_total, cache_events_total, cache_dropped_total, go_service_build_info.",
-    "**Надёжность.** ReadHeaderTimeout 2 с, ReadTimeout 5 с, WriteTimeout 10 с; лимит тела 1 МБ; graceful shutdown по SIGTERM: http.Server.Shutdown → закрытие stopCh → дозапись Redis → закрытие клиента. pprof вынесен на отдельный порт 6060 и не публикуется через Service.",
-])
-para("Качество модели измерено офлайн на воспроизводимом синтетическом ряде из 5000 точек: база 1000 RPS, медленная синусоида ±45, быстрая ±8, гауссов шум σ=18, без инъекций аномалий. Accuracy определена как 100%·(1−MAPE) по прогнозам на полном окне; within10 — доля ошибок не более 10%; FP — доля ложных срабатываний детектора на чистом ряде после прогрева. Отдельный тест с 19 инъекциями (spike/drop) проверяет recall. Результаты — в таблице 2.")
-table(
-    ["Метрика", "Значение", "Комментарий"],
+section_heading("2 Контейнеризация, развертывание и мониторинг")
+subsection_heading("2.1 Контейнеризация")
+body("Сборка выполняется в два этапа: в golang:1.25-alpine компилируется статический бинарник с флагами -trimpath и -s -w при CGO_ENABLED=0, после чего он копируется в gcr.io/distroless/static-debian12:nonroot. Итоговый образ занимает 20,6 МБ и не содержит оболочки. Контейнер запускается от UID 65532 с доступным только для чтения корнем файловой системы и без дополнительных привилегий. Локальная проверка с Redis подтвердила приём 30 фоновых событий и одного выброса (z ≈ 244,8), запись 31 события в Redis, TTL около 3600 с и корректное завершение по SIGTERM. Отдельно проверен режим без Redis: сервис сохраняет работоспособность и сообщает состояние degraded.")
+subsection_heading("2.2 Развертывание в Kubernetes")
+body("Для развертывания использован кластер K3s v1.37.4+k3s1 [10] в Docker-контейнере с проброшенными API и NodePort. Запуск Kind и Minikube не удался из-за ограничений вложенной контейнеризации; конфигурация Kind и Makefile подготовлены, однако в ходе выполнения работы не применялись. Манифесты приложения и Helm-values [8, 9] не зависят от выбранного способа запуска кластера. Состав развернутых компонентов приведён в таблице 2.")
+add_table(
+    "Таблица 2 – Компоненты развернутого стенда",
+    ["Компонент", "Версия / поставка", "Назначение"],
     [
-        ["Evaluated samples", "4 950", "после прогрева окна (50)"],
-        ["Forecast accuracy (1−MAPE)", "98,28%", "требование >70%"],
-        ["Forecast within 10%", "100,00%", "доля ошибок ≤10%"],
-        ["MAPE", "1,72%", "средняя абсолютная процентная ошибка"],
-        ["False positive rate", "7,68% (380 / 4 950)", "требование <10%"],
-        ["Recall на инъекциях", "100% (19 / 19)", "spike и drop поочерёдно"],
-        ["go test ./… / go vet", "PASS / без замечаний", "включая API, кольцевой буфер, z-score, краевые случаи"],
+        ["go-service", "Go 1.25, собственный образ", "HTTP API, аналитика, метрики"],
+        ["Redis", "bitnami/redis 28.3.20, Helm", "кэш последних 50 событий, TTL 1 ч"],
+        ["NGINX Ingress", "ingress-nginx 4.15.1, Helm", "маршрутизация /ingest, /analyze, /metrics"],
+        ["metrics-server", "3.14.0, Helm", "метрики CPU для HPA"],
+        ["Prometheus", "prometheus-community 31.3.1", "сбор метрик, правила алертов"],
+        ["Alertmanager", "0.35.1", "доставка уведомлений"],
+        ["Grafana", "grafana/grafana 10.5.15", "три дашборда, источник данных Prometheus"],
     ],
-    [4.4, 4.8, 7.8],
-    "Качество аналитической модели и тестов",
+    [3.4, 5.2, 7.9],
 )
-para("Значение accuracy >70% достигается с запасом; FP 7,68% ниже порога 10%, но не «идеально ноль» — это ожидаемая цена порога 2σ на гауссовом шуме (теоретически около 4,6% для двустороннего критерия при большой выборке; добавка связана с конечным окном и сезонной составляющей). В продакшене порог и минимальное число наблюдений стоит настраивать по стоимости ложных срабатываний и пропусков.")
+body("Deployment go-service содержит две реплики и управляется HPA [4] с целевой загрузкой CPU 70 %, минимумом 2 и максимумом 5 pod'ов. Для контейнера заданы requests 20m CPU и 64Mi памяти, limits 500m и 256Mi; readiness- и liveness-пробы обращаются к /healthz. Ingress [5] публикует пути /ingest, /analyze, /metrics, /healthz и /readyz; YAML-манифесты проверены kubeconform (13 ресурсов, ошибок нет).")
+subsection_heading("2.3 Мониторинг и оповещение")
+body("Prometheus [3] собирает метрики всех pod'ов go-service каждые 5 с; во время нагрузки число целей увеличилось с 2 до 5, все они находились в состоянии UP. Правило HighAnomalyRate вычисляет sum(rate(anomalies_total[1m])) · 60 и переходит в состояние firing при превышении 5 аномалий в минуту в течение 30 с. Grafana [6] получает данные из Prometheus и содержит три дашборда: RPS & Replicas, Latency и Anomalies & Alerts. На рисунке 2 приведён дашборд RPS & Replicas, на рисунке 3 — Anomalies & Alerts.")
+figure(MON / "grafana-rps-final.png", "Рисунок 2 – Дашборд RPS & Replicas во время нагрузочного теста", 16.0)
+figure(MON / "grafana-anomalies-final.png", "Рисунок 3 – Дашборд Anomalies & Alerts и состояние алерта HighAnomalyRate", 16.0)
+body("В ходе финального теста средняя частота аномалий составила около 1840 в минуту, правило находилось в состоянии firing, а Alertmanager получил активный алерт. Серверная гистограмма запросов показала p95 0,95 мс. Полученные данные подтверждают, что контур обнаружения аномалий и оповещения работает от приёма события до доставки уведомления.")
 
 # ---------------------------------------------------------------------------
-# 4. Containerization
+# Section 3
 # ---------------------------------------------------------------------------
-heading("4. Контейнеризация")
-para("Dockerfile многоступенчатый: сборка в golang:1.25-alpine с CGO_ENABLED=0, флагами -trimpath -s -w и LD-флагом версии; финальный образ — gcr.io/distroless/static-debian12:nonroot, запуск от UID 65532, только статический бинарник. Размер готового образа по docker images — **20,6 МБ** (требование <300 МБ). В Kubernetes контейнер работает с read-only root filesystem, allowPrivilegeEscalation=false и сброшенными capabilities.")
-code_block(
-"""FROM golang:1.25-alpine AS build\n"""
-"""COPY go.mod go.sum ./ ; RUN go mod download\n"""
-"""COPY cmd ./cmd ; COPY internal ./internal\n"""
-"""RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \\\n"""
-"""      -ldflags="-s -w -X main.version=${VERSION}" -o /out/go-service ./cmd/service\n"""
-"""FROM gcr.io/distroless/static-debian12:nonroot\n"""
-"""COPY --from=build /out/go-service /go-service\n"""
-"""USER 65532:65532 ; EXPOSE 8080 6060 ; ENTRYPOINT ["/go-service"]\n"""
-)
-para("Локальный smoke (compose.yaml: Redis 7 + go-service) прошёл: 30 baseline-событий и одно spike-событие, anomaly=true, z≈244,8, 31 запись в Redis (LLEN=31), TTL≈3600 с, /healthz=ok, cache.healthy=true. При остановке контейнера в логе появились строки «shutdown signal received» и «service stopped» — graceful shutdown подтверждён. Отдельно проверен degraded-режим без Redis: сервис стартует, принимает события, health=degraded, redis_up=0. Логи и JSON — в evidence/docker/ и evidence/go/degraded-mode/.")
-
-# ---------------------------------------------------------------------------
-# 5. Kubernetes
-# ---------------------------------------------------------------------------
-heading("5. Kubernetes-развёртывание")
-para("В этой сессии DSH-песочница заблокировала вложенный docker для Kind и Minikube: kind и minikube вызывают docker как дочерний процесс и получают permission denied к named pipe, хотя прямой docker работает. Поэтому фактический кластер — **K3s v1.37.4+k3s1 в Docker-контейнере** с проброшенными API (6443) и NodePort ingress-nginx (8080→30080). Это полноценный Kubernetes; манифесты и Helm-values не менялись. Kind-конфиг (deploy/k8s/kind-config.yaml), Makefile и инструкция для обычной машины приложены; Kind-путь в этой среде не проверялся. Подробности — docs/platform-decision.md.")
-para("Приложение описано в deploy/k8s: Namespace, ConfigMap, Secret (Redis и Grafana, dev-only), Deployment go-service (2 реплики, probes, requests 20m/64Mi, limits 500m/256Mi, PDB minAvailable=1), Service, HPA (autoscaling/v2, CPU 70%, min 2, max 5), Ingress (NGINX, /ingest, /analyze, /metrics, /healthz, /readyz). Redis установлен Helm-релизом bitnami/redis 28.3.20 (standalone, auth из Secret, persistence выключена, maxmemory 128mb/allkeys-lru). YAML проверен kubeconform: 13 ресурсов из 7 файлов, все Valid; Helm-шаблоны рендерятся без ошибок.")
-table(
-    ["Параметр HPA", "Значение"],
+section_heading("3 Нагрузочное тестирование и анализ результатов")
+subsection_heading("3.1 Методика испытаний")
+body("Испытания проводились Locust 2.48.0 [7] в распределённом режиме: master и два worker-пода в namespace loadtest, 150 пользователей, интенсивность запуска 20 пользователей в секунду. Сценарий содержал 90 % запросов POST /ingest и 10 % GET /analyze; 2 % событий /ingest представляли собой инъектированные выбросы с коэффициентом 2,2–3,2 для проверки детектора и алерта. Длительность испытания составила 5 минут, нагрузка подавалась на ClusterIP NGINX Ingress, то есть проверялся полный путь через ingress.")
+body("Предварительные запуски с генератора на локальном хосте показали 1420 RPS и p95 110–290 мс при серверном p95 менее 1 мс. Причиной задержки был путь Windows — Docker Desktop — K3s и ограниченная производительность одного процесса Locust. Перенос генератора внутрь кластера позволил снизить p95 до 16 мс и увеличить пропускную способность.")
+subsection_heading("3.2 Результаты нагрузочного тестирования")
+body("Всего за 5 минут обработано 556 410 запросов, ошибок не зафиксировано. Основные показатели приведены в таблице 3; динамика масштабирования — в таблице 4.")
+add_table(
+    "Таблица 3 – Результаты финального нагрузочного тестирования",
+    ["Показатель", "Значение"],
     [
-        ["scaleTargetRef", "Deployment/go-service"],
-        ["minReplicas / maxReplicas", "2 / 5"],
-        ["metric", "Resource CPU, averageUtilization 70%"],
-        ["scaleUp", "stabilization 0 с; 100%/30 с или +2 pod/30 с, selectPolicy Max"],
-        ["scaleDown", "stabilization 300 с; 50%/60 с"],
-        ["факт финального теста", "2 → 4 (16:52:36) → 5 (16:53:06); пик 5; CPU 396–513% от request"],
+        ["Всего запросов / ошибок", "556 410 / 0"],
+        ["Пропускная способность (всего / ingest / analyze)", "1854,79 / 1669,28 / 185,51 RPS"],
+        ["Задержка Locust: медиана / p95 / p99", "10 / 16 / 21 мс"],
+        ["Задержка сервера (Prometheus): p50 / p95 / p99", "0,500 / 0,950 / 0,990 мс"],
+        ["Средняя частота аномалий", "около 1840 в минуту"],
+        ["Состояние алерта HighAnomalyRate", "firing; Alertmanager получил алерт"],
+        ["Рестарты pod'ов go-service / OOM", "0 / 0"],
     ],
-    [5.2, 11.8],
-    "HPA: конфигурация и фактическое поведение",
+    [8.0, 8.5],
 )
-para("Примечание к requests: 20m CPU выбраны осознанно для однонодового lab-кластера. При цели 70% это 14m на pod, поэтому нагрузка ~1,85 тыс. RPS доводит HPA до max=5. В продакшене request нужно подбирать по CPU-профилю (например, 100–250m), иначе HPA будет постоянно упираться в максимум. Лимит 500m при этом не достигается: на 5 pod'ах суммарное потребление составляло около 0,9–1,0 cores.")
-para("Ingress опубликован через NodePort 30080; в K3s он проброшен на localhost:8080. Проверка через Ingress: /healthz, /analyze, /ingest, /metrics и /readyz вернули 200; /analyze показал cache.enabled=true и cache.healthy=true. Для Prometheus используется kubernetes_sd endpoints в namespace highload (service go-service, port http), scrape interval 5 с; kube-state-metrics, node-exporter и pushgateway отключены для экономии. В кластерах с Prometheus Operator это можно заменить на ServiceMonitor, но без него выбран статический scrape-конфиг.")
-
-# ---------------------------------------------------------------------------
-# 6. Monitoring
-# ---------------------------------------------------------------------------
-heading("6. Мониторинг и алертинг")
-para("Prometheus 3.17.0 собирает метрики go-service со всех pod'ов (до теста — 2 таргета, после масштабирования — 5), а также сам себя. Все go-service-таргеты в состоянии UP; проверка выполнена через /api/v1/targets. Правило алерта HighAnomalyRate загружено (health=ok), выражение: sum(rate(anomalies_total[1m])) * 60 > 5, for: 30s, severity=warning. В финальном тесте аномалии инжектировались с частотой ~2% (spike ×2,2–3,2), поэтому средняя частота составила ~1 840/мин; правило перешло в firing, Prometheus вернул ALERTS{alertname=\"HighAnomalyRate\", alertstate=\"firing\"}, а Alertmanager — active-алерт (startsAt 13:52:51 UTC).")
-para("Grafana 12.3.1 получила datasource Prometheus и три дашборда через ConfigMap + k8s-sidecar: «Highload Go - RPS & Replicas», «Highload Go - Latency», «Highload Go - Anomalies & Alerts». Каждый содержит 8 панелей: stat-карточки и временные ряды. Анонимный Viewer включён для удобства проверки; admin-пароль хранится в Secret grafana-admin. Ниже — скриншоты дашбордов за период финального теста (16:52:30–16:57:00 MSK).")
-image("grafana-rps-final.png", 16.2, "Grafana: RPS & Replicas — 5 pod'ов, ~1,88 тыс. req/s, 0 ошибок 5xx; виден рост реплик 2→5")
-image("grafana-anomalies-final.png", 16.2, "Grafana: Anomalies & Alerts — ~2 тыс. аномалий/мин, статус HighAnomalyRate FIRING")
-para("Метрики подтверждают, что серверная latency находится в субмиллисекундном диапазоне, а аномалии и алерт работают end-to-end: от инъекции в Locust до отображения в Grafana и получения в Alertmanager. JSON-выгрузки правил, таргетов, алертов и дашбордов сохранены в evidence/monitoring/; PNG-скриншоты — там же (screenshots.md).")
-
-# ---------------------------------------------------------------------------
-# 7. Load testing
-# ---------------------------------------------------------------------------
-heading("7. Нагрузочное тестирование")
-para("Финальный тест: Locust 2.48.0, распределённый запуск — master pod и 2 worker pod'а в namespace loadtest, 150 пользователей, spawn-rate 20/с, pacing 0,08 с, 90% POST /ingest и 10% GET /analyze, 2% spike-инъекций. Цель — ClusterIP NGINX Ingress, то есть проверяется полный путь через ingress, а не прямой pod. Длительность — 5 минут (13:52:18–13:57:18 UTC). HPA перед тестом был сброшен к 2 репликам. Отдельный monitor каждые 5 с снимал HPA/pod'ы/CPU.")
-para("Сначала генератор запускался на хосте через Docker Desktop port-mapping. Это дало 1 420 RPS, но p95 110–290 мс при серверном p95 <1 мс; ingress не был насыщен по CPU, а локальный Locust — один Python-процесс — упирался в собственный CPU и сетевой путь Windows→Docker→K3s. Перенос генератора внутрь кластера (2 worker'а) устранил артефакт: p95 снизился до 14–16 мс, RPS вырос до 1 855. Сравнение — в таблице 4.")
-table(
-    ["Прогон", "Где Locust", "Users / время", "RPS", "p95 end-to-end", "Комментарий"],
+add_table(
+    "Таблица 4 – Динамика масштабирования HPA",
+    ["Время (МСК)", "Готовых pod'ов", "Желаемых pod'ов", "CPU, % от request"],
     [
-        ["calibrate", "хост, 1 процесс", "150 / 1 мин", "1 420,19", "110 мс", "HPA 2→5; серверный p95 0,96 мс"],
-        ["ingressprobe", "хост, 1 процесс", "150 / 40 с", "760,80", "290 мс", "нестабильно; ingress CPU 86–134m"],
-        ["distributed-before", "хост, 2 worker", "150 / 1 мин", "862,09", "240 мс", "клиентский CPU/сеть; сервер быстрый"],
-        ["calibrate-k8s", "в кластере, 2 worker", "120 / 1 мин", "1 438,36", "14 мс", "HPA уже на 5; p99 17 мс"],
-        ["final-k8s", "в кластере, 2 worker", "150 / 5 мин", "1 854,79", "16 мс", "HPA 2→5; 0 ошибок"],
+        ["16:52:16", "2", "2", "7"],
+        ["16:52:36", "4", "4", "142"],
+        ["16:53:06", "5", "5", "513"],
+        ["16:53–16:57", "5", "5", "396–492"],
     ],
-    [2.5, 3.0, 2.4, 1.9, 2.3, 4.9],
-    "Калибровки и финальный прогон",
+    [4.2, 3.8, 3.8, 4.7],
 )
-table(
-    ["Метрика", "Значение"],
-    [
-        ["Запросов всего / ошибок", "556 410 / 0 (0,00%)"],
-        ["RPS (Locust): всего / ingest / analyze", "1 854,79 / 1 669,28 / 185,51"],
-        ["Latency Locust: median / p95 / p99 / max", "10 / 16 / 21 / 74 мс"],
-        ["Latency сервера (Prometheus): p50 / p95 / p99", "0,500 / 0,950 / 0,990 мс"],
-        ["Аномалии в среднем", "~1 840 / мин (инжекция ~2%)"],
-        ["HPA: старт → 4 → 5 pod'ов", "2 → 16:52:36 → 16:53:06; пик 5"],
-        ["CPU относительно request (пик)", "513% при цели 70%; HPA у maxReplicas"],
-        ["Рестарты / OOM go-service", "0 / 0"],
-        ["Алерт HighAnomalyRate", "firing; Alertmanager active (startsAt 13:52:51 UTC)"],
-    ],
-    [7.0, 10.0],
-    "Итоги финального пятиминутного теста",
-)
-image("grafana-latency-final.png", 16.2, "Grafana: Latency — серверный p95 0,950 мс, p99 0,990 мс во время нагрузки")
-para("HPA-динамика (таблица 6) показывает, что масштабирование успевает за нагрузкой: первые 4 pod'а готовы через ~18 с после начала нагрузки, 5 — через ~48 с. Время реакции HPA складывается из окна метрик metrics-server (15 с), периода синхронизации HPA (~15 с) и времени старта pod'а. При этом за весь тест не было ошибок 5xx и рестартов; PDB гарантирует сохранение хотя бы одного pod'а при добровольных вытеснениях.")
-table(
-    ["Время (MSK)", "Готовых pod'ов", "HPA desired", "CPU % от request", "Событие"],
-    [
-        ["16:52:16", "2", "2", "7", "старт нагрузки, HPA на минимуме"],
-        ["16:52:36", "4", "4", "142", "первые 4 pod'а готовы"],
-        ["16:53:06", "5", "5", "513", "масштаб до максимума"],
-        ["16:53:21 … 16:57:16", "5", "5", "396–492", "стабильная работа на 5 pod'ах"],
-    ],
-    [3.8, 2.6, 2.6, 3.4, 4.6],
-    "HPA-таймлайн по данным monitor (каждые 5 с)",
-)
+body("HPA увеличил число реплик с 2 до 4 через 18 с после начала нагрузки и до 5 через 48 с, после чего удерживал максимальное значение до конца испытания. Рост числа pod'ов не сопровождался ошибками или рестартами. Значение CPU на пяти pod'ах достигало 513 % от requests, что указывает на достижение maxReplicas.")
+subsection_heading("3.3 Анализ результатов и трудности")
+body("Пропускная способность вышла на плато 1,7–1,9 тыс. RPS через 15–20 с после старта и оставалась стабильной. Серверная задержка p95 0,95 мс и p99 0,99 мс практически не зависела от числа pod'ов; end-to-end p95 16 мс и p99 21 мс ниже целевого значения 50 мс. Разница между серверной и сквозной задержкой обусловлена ingress, сетью и обработкой на клиенте.")
+body("Настройка HPA с request 20m CPU оказалась чувствительной: при цели 70 % это соответствует 14m на pod, поэтому уже при нагрузке около 150 RPS на pod контроллер выходит на максимум. Для промышленной эксплуатации request следует увеличить до 100–250m и пересчитать целевое значение, а также добавить метрику RPS через Prometheus Adapter. Доля аномалий в тесте определялась инъекциями 2 % выбросов и сопутствующими drop-событиями; для реального трафика порог и минимальное число наблюдений следует настраивать по стоимости ложных срабатываний.")
+body("В ходе работы выявлены следующие трудности. Запуск Kind и Minikube не удался из-за ограничений вложенной контейнеризации, поэтому применён K3s. Локальный генератор Locust давал завышенную задержку из-за сетевого пути и нехватки CPU, что потребовало переноса генератора в кластер. При первом запуске HPA значения CPU отображались как unknown до появления метрик metrics-server. Redis-образ bitnami/redis:latest использует плавающий тег, а пароли Grafana и Redis в учебной конфигурации являются учебными значениями; для промышленного использования необходимы закреплённый digest, внешнее хранилище секретов, TLS и постоянное хранилище.")
 
 # ---------------------------------------------------------------------------
-# 8. Trends
+# Conclusion
 # ---------------------------------------------------------------------------
-heading("8. Анализ трендов")
-para("**Пропускная способность.** RPS выходит на плато примерно через 15–20 с после старта нагрузки и держится в диапазоне 1,7–1,9 тыс. RPS. Просадок, связанных с масштабированием, не видно: рост числа pod'ов сопровождается плавным перераспределением трафика. После остановки теста RPS падает практически до нуля; HPA удерживает 5 реплик как минимум 300 с (stabilization window), после чего начинает снижаться. Это ожидаемое поведение и хороший компромисс против флаппинга.")
-para("**Latency.** Серверная latency (по гистограмме) стабильна: p50 ≈ 0,5 мс и не зависит от числа pod'ов; p95 ≈ 0,95 мс. End-to-end p95 в кластере — 16 мс, p99 — 21 мс, что существенно ниже целевых 50 мс. Разница между серверной и end-to-end latency — это ingress, сеть и обработка на клиенте; в локальном варианте она достигала 110–290 мс и полностью определялась стендом, а не сервисом. Для SLO разумно фиксировать обе метрики отдельно.")
-para("**Аномалии и прогноз.** На синтетическом ряде rolling average даёт accuracy 98,28% (MAPE 1,72%), а z-score — FP 7,68% и recall 100% на инъекциях. В нагрузочном тесте инжектируется 2% spike'ов; детектор фиксирует их, а также часть последующих drop-событий из-за роста σ в окне, поэтому наблюдаемая частота аномалий (~1 840/мин) выше 2% от 1 669 ingest-событий/с. Это ожидаемо для простого z-score; при необходимости можно перейти к residual-based z-score или робастной оценке σ (MAD), но в рамках требований текущая модель достаточна. Алерт с порогом 5/мин срабатывает с большим запасом и остаётся в firing на всём интервале нагрузки.")
-para("**Масштабирование.** HPA на 70% CPU от request 20m — очень чувствительная настройка: уже при ~150 RPS на pod он выходит на максимум. Для лабораторного однонодового стенда это удобно (видно 2→5), но в продакшене приведёт к избыточному масштабированию и конкуренции за узлы. Рекомендация: увеличить request до 100–250m и пересчитать target, а также добавить второй тип метрики (RPS через Prometheus Adapter) для более точного масштабирования по нагрузке.")
+structural("ЗАКЛЮЧЕНИЕ", page_break=True)
+body("В результате выполнения проекта разработан, развернут и испытан высоконагруженный Go-сервис с онлайн-аналитикой аномалий. Реализованы HTTP API, кольцевой буфер на 50 событий, скользящее среднее, z-оценка с порогом 2σ, асинхронная обработка через горутины и каналы, Redis-кэш с деградацией при отказе и экспорт метрик Prometheus. Собраны Docker-образ размером 20,6 МБ, манифесты Kubernetes, Helm-values, три дашборда Grafana и правило Alertmanager.")
+body("Нагрузочное тестирование подтвердило достижение целевых показателей: 1854,79 RPS за 5 минут, 556 410 запросов без ошибок, p95 16 мс и p99 21 мс, масштабирование с 2 до 5 pod'ов, срабатывание алерта HighAnomalyRate. Точность прогноза на синтетических данных составила 98,28 %, доля ложных срабатываний — 7,68 %, полнота обнаружения инъекций — 100 %.")
+body("Для дальнейшего развития целесообразно увеличить CPU request и пересчитать параметры HPA, включить постоянное хранилище для Prometheus и Redis, закрыть эндпоинт /metrics авторизацией, закрепить теги образов и вынести секреты из репозитория. Полученные результаты и материалы могут быть использованы как основа для учебных и лабораторных работ по разработке и эксплуатации высоконагруженных сервисов.")
 
 # ---------------------------------------------------------------------------
-# 9. Difficulties
+# Sources
 # ---------------------------------------------------------------------------
-heading("9. Трудности и решения")
-bullets([
-    "**Kind и Minikube не стартуют под DSH-песочницей.** Вложенный docker получает permission denied к named pipe; Minikube не может писать в ~/.minikube. Решение: K3s в Docker-контейнере с пробросом API/NodePort; Kind-конфиг и Makefile оставлены для обычной машины. Логи: evidence/k8s/kind-create.log, minikube-create.log.",
-    "**Локальный Locust давал p95 110–290 мс.** Диагностика: серверный p95 <1 мс, ingress CPU не насыщен. Причина — путь Windows→Docker Desktop→K3s и один CPU локального Locust. Решение: in-cluster распределённый Locust; p95 16 мс. До/после: docs/loadtest.md.",
-    "**kubectl cp на Windows** не принимает абсолютный путь C:\\... (двоеточие трактуется как remote). Решение: относительные пути в run-loadtest-k8s.ps1; копирование через results sidecar (busybox).",
-    "**Первый pod-smoke дал 32 sample вместо 31**: до него ingress-smoke отправил один POST /ingest в тот же pod. Pod'ы перезапущены, smoke повторён; попытка сохранена в evidence/k8s/attempts/.",
-    "**Redis-образ bitnami:latest** — rolling tag; для прода закрепить digest. В lab использован latest из-за доступности тегов Bitnami; предупреждение Helm сохранено.",
-    "**HPA: unknown → valid.** Сразу после старта metrics-server/HPA показывали <unknown>/70% (2–3 warn-события). После появления метрик состояние стало ScalingActive/ValidMetricFound; это нормальный прогрев, а не ошибка.",
-    "**Секреты и отсутствие TLS/PV.** Dev-секреты лежат в репозитории; Prometheus/Alertmanager без PV; /metrics опубликован. Всё это ограничения lab, перечисленные в README; для прода — Sealed Secrets/External Secrets, TLS, persistence и закрытие /metrics.",
-])
-
-# ---------------------------------------------------------------------------
-# 10. Conclusions
-# ---------------------------------------------------------------------------
-heading("10. Выводы")
-bullets([
-    "Цель проекта достигнута: сервис выдерживает ~1,85 тыс. RPS на 5-минутном тесте с p95 16 мс и нулевой долей ошибок; HPA масштабирует 2→5; алерт по аномалиям срабатывает и доставляется в Alertmanager.",
-    "Требования к качеству модели выполнены с запасом: accuracy 98,28% (>70%), FP 7,68% (<10%), recall 100% на инъекциях; тесты и офлайн-бенчмарк воспроизводимы.",
-    "Полный стек наблюдаемости (Prometheus + Grafana + Alertmanager) и три дашборда позволяют видеть RPS, latency, anomaly rate и реплики; PNG-скриншоты и JSON-выгрузки сохранены.",
-    "Контейнеризация компактна (20,6 МБ, distroless) и безопасна по умолчанию (non-root, read-only rootfs, drop ALL).",
-    "Главный вывод по производительности: при измерении latency важно разделять серверную и end-to-end составляющие. Наш сервис обрабатывает запрос за доли миллисекунды; наблюдавшиеся 110–290 мс были артефактом локального стенда и исчезли после переноса генератора в кластер.",
-    "Для продакшена рекомендуется: поднять CPU request, включить persistence для Prometheus/Redis, закрыть /metrics, закрепить теги образов и вынести секреты. Это не влияет на выполнение учебных критериев, но важно для эксплуатации.",
-])
-
-# ---------------------------------------------------------------------------
-# 11. Sources
-# ---------------------------------------------------------------------------
-heading("11. Источники")
+structural("СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ", page_break=True)
 sources = [
-    "Go documentation — https://go.dev/doc/",
-    "Prometheus client_golang — https://github.com/prometheus/client_golang",
-    "go-redis — https://github.com/redis/go-redis",
-    "Kubernetes Horizontal Pod Autoscaling — https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
-    "NGINX Ingress Controller — https://kubernetes.github.io/ingress-nginx/",
-    "Prometheus documentation — https://prometheus.io/docs/",
-    "Grafana documentation — https://grafana.com/docs/",
-    "Locust documentation — https://docs.locust.io/",
-    "prometheus-community/helm-charts — https://github.com/prometheus-community/helm-charts",
-    "Bitnami charts — https://github.com/bitnami/charts",
-    "K3s documentation — https://docs.k3s.io/",
-    "Репозиторий проекта и evidence: ~/hw-highload-go (README.md, docs/, evidence/)",
+    "ГОСТ 7.32-2017. Отчет о научно-исследовательской работе. Структура и правила оформления : введ. в действие приказом Росстандарта от 24.10.2017 № 1494-ст. – Москва : Стандартинформ, 2017. – 27 с.",
+    "Go Documentation : официальный сайт. – URL: https://go.dev/doc/ (дата обращения: 19.12.2026).",
+    "Prometheus Documentation : официальный сайт. – URL: https://prometheus.io/docs/ (дата обращения: 19.12.2026).",
+    "Horizontal Pod Autoscaling : Kubernetes Documentation. – URL: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/ (дата обращения: 19.12.2026).",
+    "NGINX Ingress Controller Documentation. – URL: https://kubernetes.github.io/ingress-nginx/ (дата обращения: 19.12.2026).",
+    "Grafana Documentation : официальный сайт. – URL: https://grafana.com/docs/ (дата обращения: 19.12.2026).",
+    "Locust Documentation. – URL: https://docs.locust.io/ (дата обращения: 19.12.2026).",
+    "prometheus-community/helm-charts : репозиторий GitHub. – URL: https://github.com/prometheus-community/helm-charts (дата обращения: 19.12.2026).",
+    "Bitnami Charts : репозиторий GitHub. – URL: https://github.com/bitnami/charts (дата обращения: 19.12.2026).",
+    "K3s Documentation. – URL: https://docs.k3s.io/ (дата обращения: 19.12.2026).",
+    "Redis Documentation. – URL: https://redis.io/docs/latest/ (дата обращения: 19.12.2026).",
+    "go-redis : репозиторий GitHub. – URL: https://github.com/redis/go-redis (дата обращения: 19.12.2026).",
 ]
-for s in sources:
-    p = doc.add_paragraph(style="List Number")
-    p.paragraph_format.space_after = Pt(1)
-    r = p.add_run(s)
-    set_run_font(r, "Calibri", 9)
-    md_parts.append(f"1. {s}")
+for i, ref in enumerate(sources, 1):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.left_indent = Cm(1.25)
+    p.paragraph_format.first_line_indent = Cm(-1.25)
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_after = Pt(0)
+    r = p.add_run(f"{i}. {ref}")
+    set_run(r)
+    md.append(f"{i}. {ref}\n")
 
 # ---------------------------------------------------------------------------
 # Appendix A
 # ---------------------------------------------------------------------------
-heading("Приложение А. Состав репозитория и доказательства")
-table(
-    ["Путь", "Содержимое"],
+structural("ПРИЛОЖЕНИЕ А", page_break=True)
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.first_line_indent = Cm(0)
+p.paragraph_format.space_after = Pt(10)
+r = p.add_run("Материалы выполнения проекта")
+set_run(r, 12)
+md.append("### Материалы выполнения проекта\n")
+body("Исходные тексты, конфигурация, результаты испытаний и графические материалы размещены в каталоге проекта ~/hw-highload-go. Основные группы файлов перечислены в таблице 5.")
+add_table(
+    "Таблица 5 – Состав материалов проекта",
+    ["Каталог", "Содержимое"],
     [
-        ["cmd/, internal/", "исходники Go-сервиса и тесты"],
-        ["deploy/k8s/", "Namespace, ConfigMap, Secret, Deployment/Service/PDB, HPA, Ingress, kind-config, monitoring ConfigMaps"],
-        ["deploy/helm-values/", "values для ingress-nginx, metrics-server, redis, prometheus, grafana"],
-        ["deploy/monitoring/", "3 JSON-дашборда и datasource"],
-        ["loadtest/", "locustfile.py, K8s-манифесты Locust, локальные результаты"],
-        ["scripts/", "start-k3s.ps1, install-platform.ps1, reset-hpa.ps1, run-loadtest-k8s.ps1, verify-monitoring.mjs, build_report.py, generate_dashboards.py и др."],
-        ["evidence/go/", "go test/vet, line-count, synthetic-eval.json, smoke, degraded-mode"],
-        ["evidence/docker/", "docker build, image inspect, smoke с Redis, redis-cache.txt, graceful shutdown"],
-        ["evidence/k8s/", "логи установки/применения, HPA describe, get all, smoke, K3s, неудачные Kind/Minikube"],
-        ["evidence/monitoring/", "targets, rules, alerts, dashboards, datasources, 3 PNG"],
-        ["evidence/loadtest/", "калибровки, финальные CSV/HTML/логи, hpa-monitor, Prometheus-выгрузки, final-summary"],
-        ["report/", "report.docx, report.pdf (при наличии), report.md, slides.pptx"],
-        ["docs/", "architecture.md, loadtest.md, platform-decision.md, acceptance-checklist.md"],
+        ["cmd/, internal/", "исходный код Go-сервиса и модульные тесты"],
+        ["deploy/k8s/", "манифесты Namespace, Deployment, Service, HPA, Ingress, ConfigMap, Secret"],
+        ["deploy/helm-values/", "values для ingress-nginx, metrics-server, Redis, Prometheus, Grafana"],
+        ["deploy/monitoring/", "JSON-дашборды Grafana и описание источника данных"],
+        ["loadtest/", "сценарий Locust, манифесты нагрузочного генератора, результаты"],
+        ["scripts/", "скрипты сборки, развертывания, тестирования и проверки"],
+        ["evidence/", "журналы, метрики, результаты нагрузочных испытаний, рисунки"],
+        ["report/", "отчёт в форматах DOCX, PDF и Markdown, презентация"],
     ],
-    [4.2, 12.8],
-    "Карта репозитория и доказательств",
+    [4.0, 12.5],
 )
-para("Полный перечень файлов evidence — в evidence/README.md. Все результаты в отчёте воспроизводимы командами из README; сырые данные не редактировались (кроме форматирования/копирования).")
+body("Запуск сервиса, развертывание, повторение нагрузочного тестирования и проверка мониторинга описаны в файле README.md. Все числовые результаты, приведённые в отчёте, получены в ходе выполненных запусков и сохранены в каталоге evidence.")
 
-# Footer with page numbers is already configured; save.
 doc.save(DOCX_PATH)
-MD_PATH.write_text("# Разработка и развертывание высоконагруженного сервиса с ИИ-оптимизацией на Go в Kubernetes\n\n"
-                   "> Это Markdown-компаньон отчёта `report/report.docx`. Основной документ — DOCX/PDF; здесь тот же текст для чтения и diff.\n\n"
-                   + "\n".join(md_parts) + "\n", encoding="utf-8")
+md_text = "# Разработка и развертывание высоконагруженного сервиса с ИИ-оптимизацией на Go в Kubernetes\n\n" + "\n".join(md) + "\n"
+MD_PATH.write_text(md_text, encoding="utf-8")
 print("Wrote", DOCX_PATH)
 print("Wrote", MD_PATH)
-
+print("Pages used in abstract:", PAGES)
+print("TOC entries without page mapping:", [t for _, t in TOC if t not in toc_map])

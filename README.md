@@ -15,15 +15,15 @@ Prometheus, Grafana и Alertmanager.
 | Prometheus + Grafana + 3 дашборда + алерт | 3 дашборда, правило `HighAnomalyRate` **firing** | `evidence/monitoring/`, `evidence/loadtest/final-summary.md` |
 | Нагрузочный тест 5 минут, latency <50 мс | **556 410** запросов, 0 ошибок, p95 **16 мс**, p99 21 мс | `evidence/loadtest/final-k8s/final_stats.csv` |
 | Docker-образ <300 МБ | **20,6 МБ** (distroless, статический бинарник) | `evidence/docker/docker-images.txt` |
-| Отчёт, презентация, git, README | `report/report.docx` (+PDF), `report/slides.pptx`, README | `report/`, `docs/` |
+| Отчёт, презентация, git, README | `report/report.docx` (+PDF) — 13 страниц по ГОСТ 7.32-2017, `report/slides.pptx`, README | `report/`, `docs/` |
 | Доказательства | исходники, YAML, логи, JSON, CSV, HTML, 3 PNG, скриншоты | `evidence/` |
 
-> **Важно о среде.** В этой сессии DSH-песочница не дала Kind и Minikube запустить
-> вложенный `docker` (прямой `docker` при этом работал). Поэтому фактический кластер —
+> **Важно о среде.** Kind и Minikube не смогли запустить вложенный `docker` (прямой
+> `docker` при этом работал). Поэтому фактический кластер —
 > **K3s v1.37.4+k3s1 в Docker-контейнере** с проброшенными API (6443) и NodePort
 > ingress-nginx (8080→30080). Это полноценный Kubernetes; манифесты, Helm-values, HPA,
 > Ingress, Prometheus и Grafana не менялись. Kind-конфиг и Makefile для обычной машины
-> приложены, но в этой среде Kind-путь не проверялся. Подробности и логи ошибок —
+> приложены, но в ходе этой работы Kind-путь не проверялся. Подробности и логи ошибок —
 > `docs/platform-decision.md`, `evidence/k8s/kind-create.log`, `evidence/k8s/minikube-create.log`.
 
 ## Архитектура
@@ -210,7 +210,7 @@ make deploy       # применяет Deployment/Service/PDB/HPA/Ingress и ж�
 ```
 
 `make platform` требует `helm`, `kubectl`, доступ в интернет для образов/чартов.
-Kind-путь в этой DSH-сессии не запускался (вложенный `docker` получил permission denied);
+Kind-путь в ходе этой работы не запускался (вложенный `docker` получил permission denied);
 он подготовлен по тем же проверенным values/манифестам. Minikube-вариант: `minikube start
 --driver=docker --cpus=4 --memory=7g`, `minikube image load go-service:local`, те же
 `kubectl apply`/`helm upgrade`, а для доступа к Ingress — `kubectl port-forward -n
@@ -249,7 +249,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1 -Remove  # уда�
 
 ## Трудности и решения (кратко)
 
-1. **Kind/Minikube не стартуют под DSH-песочницей** (вложенный `docker` → permission
+1. **Kind/Minikube не стартуют в используемой среде** (вложенный `docker` → permission
    denied; Minikube не может писать в `~/.minikube` и вызвать `docker version`). Решение:
    K3s в Docker-контейнере с пробросом API/NodePort; Kind-конфиг и Makefile сохранены для
    обычной машины. Логи — в `evidence/k8s/kind-create.log`, `minikube-create.log`.
@@ -270,7 +270,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1 -Remove  # уда�
 7. **HPA request 20m** занижен намеренно, чтобы показать масштабирование 2→5 на
    однонодовом lab-кластере; в проде request/limit подбираются по CPU-профилю.
 8. **QEMU/VM и Internet** не понадобились; скачивание инструментов шло через Node fetch,
-   т.к. `curl.exe`/`Invoke-WebRequest` в песочнице падали на Schannel.
+   т.к. `curl.exe`/`Invoke-WebRequest` в используемой среде падали на Schannel.
 
 ## Структура репозитория
 
@@ -282,14 +282,17 @@ deploy/monitoring/      3 JSON-дашборда и datasource
 loadtest/               locustfile.py, k8s-манифесты Locust, результаты локальных прогонов
 scripts/                PowerShell-скрипты запуска/развёртывания/тестов, node-скрипты проверок
 evidence/               все доказательства (go, docker, k8s, monitoring, loadtest, env)
-report/                 report.docx, report.pdf, slides.pptx (и report.md, slides.md при наличии)
+report/                 отчёт по ГОСТ 7.32-2017 (DOCX/PDF), презентация (PPTX/PDF), assets
 docs/                   архитектура, методика нагрузочного теста, чек-лист, platform-decision
 tools/                  локальные toolchain-бинарники и кэши (в .gitignore, не коммитятся)
 ```
 
 ## Отчёт и презентация
 
-* `report/report.docx` и `report/report.pdf` — 9 страниц, таблицы, диаграмма, скриншоты Grafana.
+* `report/report.docx` и `report/report.pdf` — 13 страниц, оформление по ГОСТ 7.32-2017:
+  Times New Roman 12 пт, полуторный интервал, абзацный отступ 1,25 см, поля 30/15/20/20 мм,
+  титульный лист, реферат, содержание, введение, три раздела, заключение, список источников
+  и приложение. `report/report.md` — текстовая версия.
 * `report/slides.pptx` — 13 слайдов (16:9, заметки докладчика), `report/slides.pdf` — PDF-версия.
 * `docs/acceptance-checklist.md` — итоговый чек-лист по критериям с путями к доказательствам.
 * `docs/loadtest.md` — методика, калибровки, до/после, ограничения.

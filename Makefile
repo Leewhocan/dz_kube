@@ -1,6 +1,6 @@
 # GNU make targets for a normal Linux/macOS machine (Kind + Helm).
 # The lab on Windows was actually run with scripts\start-k3s.ps1 and
-# scripts\install-platform.ps1 because the DSH sandbox blocked nested docker;
+# scripts\install-platform.ps1 because nested docker was blocked in the environment;
 # see docs/platform-decision.md. This Makefile mirrors the same values/manifests.
 #
 # Quick start (Kind):

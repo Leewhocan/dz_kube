@@ -75,7 +75,7 @@
   и три провижиненных дашборда.
 * `monitoring-summary.json`, `verify-monitoring.stdout.txt` — сводка проверки.
 * `grafana-rps-final.png`, `grafana-latency-final.png`, `grafana-anomalies-final.png` —
-  PNG-скриншоты (1280×486), сняты встроенным браузером DSH; см. `screenshots.md`.
+  PNG-рисунки (1280×486), сняты из Grafana; см. `screenshots.md`.
 * `preload/` — копия monitoring-артефактов до нагрузочного теста (2 реплики).
 
 ## loadtest/
@@ -98,15 +98,19 @@
 
 ## report/
 
-* `report/report.docx`, `report/report.pdf` — отчёт (9 страниц), `report/report.md` —
-  Markdown-компаньон; `report/slides.pptx` — 13 слайдов, `report/slides.pdf` — PDF-версия,
-  `report/slides.md` — план слайдов. `evidence/report/structure-check.txt` — структурная проверка.
+* `report/report.docx`, `report/report.pdf` — отчёт по ГОСТ 7.32-2017 (13 страниц),
+  `report/report.md` — текстовая версия; `report/assets/architecture.png` — схема;
+  `report/toc-pages.json`, `report/toc-entries.json`, `report/meta.json` — данные для
+  статического содержания.
+* `report/slides.pptx` — 13 слайдов, `report/slides.pdf` — PDF-версия, `report/slides.md` — план слайдов.
+* `evidence/report/gost-check.txt` — проверка ГОСТ-оформления; `evidence/report/structure-check.txt`
+  — структурная проверка файлов.
 
 ## Ограничения доказательств
 
 * Prometheus/Alertmanager без PV: после рестарта pod'ов история метрик и алертов теряется.
-* Скриншоты Grafana сняты через встроенный браузер DSH; PNG имеют размер 1280×486.
+* Рисунки Grafana получены из работающей Grafana; PNG имеют размер 1280×486.
 * В `docker-image-inspect.json` поле `.Size` отличается от `docker images` (сжатые слои);
   для критерия размера используем `docker images` — 20,6 МБ.
-* Kind/Minikube-путь в этой среде не проверен; фактические доказательства Kubernetes
+* Kind/Minikube-путь в ходе этой работы не проверен; фактические материалы Kubernetes
   относятся к K3s v1.37.4+k3s1. См. `docs/platform-decision.md`.

@@ -243,8 +243,8 @@ for i, (v, lab) in enumerate(pills):
     p = tf.add_paragraph(); p.alignment = PP_ALIGN.CENTER
     r = p.add_run(); r.text = lab; r.font.name = FONT; r.font.size = Pt(10.5); r.font.color.rgb = RGBColor(0xC9, 0xDC, 0xEB)
 textbox(s, 0.72, 6.45, 11.5, 0.35, "Никитос  ·  19 декабря 2026  ·  ~/hw-highload-go", 13, RGBColor(0xC9, 0xDC, 0xEB))
-textbox(s, 0.72, 6.85, 11.5, 0.3, "Отчёт: report/report.docx  ·  презентация: report/slides.pptx  ·  доказательства: evidence/", 10.5, RGBColor(0x8F, 0xAB, 0xC0))
-add_notes(s, "Цель проекта и ключевые результаты. Все цифры взяты из финального прогона 19.12.2026; доказательства — в каталоге evidence.")
+textbox(s, 0.72, 6.85, 11.5, 0.3, "Отчёт: report/report.docx  ·  презентация: report/slides.pptx  ·  материалы: evidence/", 10.5, RGBColor(0x8F, 0xAB, 0xC0))
+add_notes(s, "Цель проекта и ключевые результаты. Все цифры взяты из финального прогона 19.12.2026; материалы — в каталоге evidence.")
 
 # ===========================================================================
 # Slide 2 - goal and criteria
@@ -256,10 +256,10 @@ add_body(s, [
     "**Kubernetes.** Deployment (2 реплики), Redis (Helm bitnami/redis), HPA CPU 70% min=2 max=5, Ingress NGINX для /metrics и /analyze.",
     "**Наблюдаемость.** Prometheus + Grafana (Helm), 2–3 дашборда (RPS, latency, anomaly_rate), Alertmanager: аномалий >5/мин.",
     "**Нагрузка.** ≥1000 RPS 5 минут, HPA до ≥4 реплик, latency <50 мс или документированные фактические значения.",
-    "**Поставка.** Docker-образ <300 МБ, отчёт 5–10 страниц, презентация 8–15 слайдов, git-репозиторий с README, все доказательства в evidence/.",
+    "**Поставка.** Docker-образ <300 МБ, отчёт по ГОСТ 7.32 (13 страниц), презентация 8–15 слайдов, git-репозиторий с README, материалы в evidence/.",
 ], size=16.5, spacing=10)
 # result strip
-stats = [("1 854,79", "RPS", TEAL), ("16 мс", "p95", TEAL), ("7,68%", "FP", GREEN), ("20,6 МБ", "образ", TEAL), ("9", "страниц отчёта", NAVY)]
+stats = [("1 854,79", "RPS", TEAL), ("16 мс", "p95", TEAL), ("7,68%", "FP", GREEN), ("20,6 МБ", "образ", TEAL), ("13", "страниц отчёта", NAVY)]
 for i, (v, lab, c) in enumerate(stats):
     x = 0.62 + i * 2.48
     sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(5.75), Inches(2.28), Inches(0.95))
@@ -381,7 +381,7 @@ add_notes(s, "Многоступенчатая сборка, distroless nonroot,
 # ===========================================================================
 s = new_slide("Kubernetes: состав стенда и манифесты", 7, "Развёртывание")
 card(s, 0.62, 1.35, 5.9, 2.4, "Кластер",
-     "K3s v1.37.4+k3s1 в Docker-контейнере (1 node)\nAPI 127.0.0.1:6443, Ingress localhost:8080→30080\nKind/Minikube заблокированы песочницей DSH;\nKind-конфиг и Makefile приложены для обычной машины", fill=PALE)
+     "K3s v1.37.4+k3s1 в Docker-контейнере (1 node)\nAPI 127.0.0.1:6443, Ingress localhost:8080→30080\nKind/Minikube: ограничения вложенной\nконтейнеризации; Kind-конфиг и Makefile приложены", fill=PALE)
 card(s, 6.75, 1.35, 6.1, 2.4, "Приложение",
      "Deployment go-service: 2 реплики → HPA 2..5\nService :80, PDB minAvailable=1, probes /healthz\nIngress: /ingest, /analyze, /metrics, /healthz, /readyz\nrequests 20m/64Mi, limits 500m/256Mi; GOMEMLIMIT=180MiB", fill=PALE)
 table(s,
@@ -395,7 +395,7 @@ table(s,
       ],
       x=0.62, y=3.95, w=12.2, h=2.45, col_widths_in=[1.7, 4.1, 6.4], header_size=11, body_size=11, first_col_bold=True)
 textbox(s, 0.62, 6.55, 12.2, 0.35, "kubeconform: 13 ресурсов из 7 YAML — все Valid  ·  Helm-шаблоны рендерятся без ошибок  ·  образ импортирован в containerd", 11.5, GRAY, italic=True)
-add_notes(s, "Фактический кластер — K3s в Docker из-за блокировки вложенного docker в песочнице. Это полноценный Kubernetes; Deployment, HPA, Ingress, Redis, Prometheus и Grafana развёрнуты одинаковыми манифестами и Helm-values, что и для Kind.")
+add_notes(s, "Фактический кластер — K3s в Docker из-за ограничений вложенной контейнеризации. Это полноценный Kubernetes; Deployment, HPA, Ingress, Redis, Prometheus и Grafana развёрнуты одинаковыми манифестами и Helm-values, что и для Kind.")
 
 # ===========================================================================
 # Slide 8 - HPA
@@ -521,7 +521,7 @@ s = new_slide("Трудности и решения", 12, "Что пошло н�
 table(s,
       ["Проблема", "Решение"],
       [
-          ["Kind и Minikube не запускаются под DSH: вложенный docker → permission denied", "K3s v1.37.4 в Docker-контейнере; API 6443 и NodePort 30080 проброшены; Kind-конфиг и Makefile — для обычной машины"],
+          ["Kind и Minikube не запускаются: вложенный docker → permission denied", "K3s v1.37.4 в Docker-контейнере; API 6443 и NodePort 30080 проброшены; Kind-конфиг и Makefile — для обычной машины"],
           ["Локальный Locust через Docker Desktop: p95 110–290 мс", "Перенесли генератор в кластер (master + 2 worker) → p95 16 мс; серверный p95 <1 мс"],
           ["kubectl cp на Windows не принимает абсолютный путь C:\\...", "Относительные пути + results sidecar (busybox) в run-loadtest-k8s.ps1"],
           ["Первый pod-smoke: 32 sample вместо 31", "До этого ingress-smoke отправил 1 POST в тот же pod; pod'ы перезапущены, smoke повторён; попытка сохранена"],
@@ -529,7 +529,7 @@ table(s,
           ["Redis bitnami:latest, dev-секреты, без TLS/PV", "Задокументировано как lab-ограничение; для прода — digest, Sealed Secrets, TLS, persistence, закрыть /metrics"],
       ],
       x=0.62, y=1.35, w=12.2, h=4.55, col_widths_in=[5.3, 6.9], header_size=11.5, body_size=10.5, first_col_bold=False)
-add_notes(s, "Главная трудность — блокировка вложенного docker в песочнице. Kind и Minikube не смогли запуститься, поэтому использован K3s в Docker. Это отражено в docs/platform-decision.md и в отчёте; для обычной машины Kind-путь описан в README.")
+add_notes(s, "Главная трудность — ограничения вложенной контейнеризации. Kind и Minikube не смогли запуститься, поэтому использован K3s в Docker. Это отражено в docs/platform-decision.md и в отчёте; для обычной машины Kind-путь описан в README.")
 
 # ===========================================================================
 # Slide 13 - conclusions
@@ -565,7 +565,7 @@ r = p.add_run(); r.text = "README.md · report/report.docx · report/report.pdf 
 textbox(s, 8.55, 5.2, 4.0, 0.3, "СМ. ТАКЖЕ", 10.5, RGBColor(0x75, 0xD4, 0xD9), True)
 textbox(s, 8.55, 5.55, 4.0, 1.2, "docs/acceptance-checklist.md\ndocs/loadtest.md\ndocs/platform-decision.md\nevidence/README.md", 11.5, RGBColor(0xC9, 0xDC, 0xEB))
 textbox(s, 0.7, 6.95, 11.8, 0.35, "Спасибо за внимание  ·  вопросы?", 13, RGBColor(0x8F, 0xAB, 0xC0))
-add_notes(s, "Итог: критерии выполнены. Отдельно подчеркнуть разделение server-side и end-to-end latency и осознанный выбор K3s из-за ограничений песочницы; Kind-путь приложен для обычной машины.")
+add_notes(s, "Итог: критерии выполнены. Отдельно подчеркнуть разделение server-side и end-to-end latency и осознанный выбор K3s из-за ограничений вложенной контейнеризации; Kind-путь приложен для обычной машины.")
 
 prs.save(OUT)
 print("Wrote", OUT, "slides:", len(prs.slides))

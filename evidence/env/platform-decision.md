@@ -1,6 +1,6 @@
 # Решение по кластеру (копия docs/platform-decision.md)
 
-В DSH-песочнице Kind и Minikube не смогли запустить вложенный `docker`: kind/minikube
+В используемой среде Kind и Minikube не смогли запустить вложенный `docker`: kind/minikube
 вызывают docker как дочерний процесс и получают `permission denied` к named pipe
 `dockerDesktopLinuxEngine`; Minikube также не смог писать в `~/.minikube/logs/lastStart.txt`.
 Прямой `docker` в том же запуске работал. Логи: `evidence/k8s/kind-create.log`,
