@@ -1,12 +1,12 @@
-DOCX: paragraphs=107 tables=5 inline_images=3 words=2273
+DOCX: paragraphs=101 tables=5 inline_images=3 words=2250
 DOCX/PDF page count (report/meta.json): 13 (GOST 7.32-2017)
 PPTX: slides=13 slides_with_notes=13 pictures=3 size=12191695x6858000 EMU
 PPTX page count from office_convert: 13
-FILE report.docx: OK bytes=298153
-FILE report.pdf: OK bytes=432413 magic=b'%PDF-'
+FILE report.docx: OK bytes=297977
+FILE report.pdf: OK bytes=416254 magic=b'%PDF-'
 FILE report.md: OK bytes=28414
-FILE slides.pptx: OK bytes=330541
-FILE slides.pdf: OK bytes=1136748 magic=b'%PDF-'
+FILE slides.pptx: OK bytes=330546
+FILE slides.pdf: OK bytes=1137019 magic=b'%PDF-'
 FILE slides.md: OK bytes=1951
 FILE assets/architecture.png: OK bytes=84876
 FILE toc-pages.json: OK bytes=980

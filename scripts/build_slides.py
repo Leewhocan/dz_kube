@@ -242,7 +242,7 @@ for i, (v, lab) in enumerate(pills):
     r = p.add_run(); r.text = v; r.font.name = FONT; r.font.size = Pt(25); r.font.bold = True; r.font.color.rgb = RGBColor(0x7F, 0xE0, 0xD8)
     p = tf.add_paragraph(); p.alignment = PP_ALIGN.CENTER
     r = p.add_run(); r.text = lab; r.font.name = FONT; r.font.size = Pt(10.5); r.font.color.rgb = RGBColor(0xC9, 0xDC, 0xEB)
-textbox(s, 0.72, 6.45, 11.5, 0.35, "Никитос  ·  19 декабря 2026  ·  ~/hw-highload-go", 13, RGBColor(0xC9, 0xDC, 0xEB))
+textbox(s, 0.72, 6.45, 11.5, 0.35, "Мишин Никита  ·  19 декабря 2026  ·  ~/hw-highload-go", 13, RGBColor(0xC9, 0xDC, 0xEB))
 textbox(s, 0.72, 6.85, 11.5, 0.3, "Отчёт: report/report.docx  ·  презентация: report/slides.pptx  ·  материалы: evidence/", 10.5, RGBColor(0x8F, 0xAB, 0xC0))
 add_notes(s, "Цель проекта и ключевые результаты. Все цифры взяты из финального прогона 19.12.2026; материалы — в каталоге evidence.")
 

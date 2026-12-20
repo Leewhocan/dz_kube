@@ -84,7 +84,7 @@ normal.paragraph_format.first_line_indent = Cm(1.25)
 normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
 doc.core_properties.title = "Разработка и развертывание высоконагруженного сервиса с ИИ-оптимизацией на Go в Kubernetes"
-doc.core_properties.author = "Никитос"
+doc.core_properties.author = "Мишин Никита"
 doc.core_properties.subject = "Отчет о выполнении учебного проекта"
 doc.core_properties.language = "ru-RU"
 
@@ -302,8 +302,6 @@ def toc_entry(kind, title):
 
 
 def title_page():
-    # GOST 7.32-2017 title page; replace the placeholders with the actual
-    # organisation, group, supervisor and city.
     def c(text, size=12, bold=False, before=0, after=0, italic=False):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -316,35 +314,22 @@ def title_page():
         r.italic = italic
         return p
 
-    c("МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ", 12)
-    c("РОССИЙСКОЙ ФЕДЕРАЦИИ", 12)
-    c("____________________________________________________________", 12, before=4)
-    c("(наименование образовательной организации)", 10)
-    c("Кафедра _________________________________________________", 12, before=10)
-    c("", 12, before=55)
+    c("", 12, before=150)
     c("ОТЧЁТ", 18, True)
     c("о выполнении учебного проекта", 14)
     c("«Разработка и развертывание высоконагруженного сервиса", 14, True, before=18)
     c("с ИИ-оптимизацией на Go в Kubernetes»", 14, True)
-    c("", 12, before=55)
+    c("", 12, before=100)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.first_line_indent = Cm(0)
     p.paragraph_format.left_indent = Cm(3.0)
     p.paragraph_format.line_spacing = 1.15
     p.paragraph_format.space_after = Pt(6)
-    r = p.add_run("Выполнил: студент группы ____________  / Никитос /")
+    r = p.add_run("Выполнил: Мишин Никита")
     set_run(r, 12)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.first_line_indent = Cm(0)
-    p.paragraph_format.left_indent = Cm(3.0)
-    p.paragraph_format.line_spacing = 1.15
-    p.paragraph_format.space_after = Pt(6)
-    r = p.add_run("Руководитель: ______________________  / ______________ /")
-    set_run(r, 12)
-    c("", 12, before=70)
-    c("________________, 2026", 12)
+    c("", 12, before=260)
+    c("2026", 12)
 
 
 # ---------------------------------------------------------------------------
