@@ -1,6 +1,6 @@
-# Карта доказательств (evidence)
+# Карта материалов (evidence)
 
-Все артефакты получены на реальных запусках 19.12.2026. Крупные toolchain-бинарники
+Все материалы получены на реальных запусках 19.12.2026. Крупные toolchain-бинарники
 (`tools/`), Python-зависимости Locust (`loadtest/pydeps/`) и Kubernetes-конфиг с
 сертификатами (`tools/kubeconfig-k3s/`) намеренно не коммитятся.
 
@@ -32,8 +32,8 @@
 * `service.log` — JSON-логи go-service, включая `shutdown signal received` и `service stopped`.
 * `compose-up.log`, `compose-stop.log`, `compose-down.log`, `compose-ps.txt`,
   `docker-stats.txt`, `containers-after-cleanup.txt` — запуск/остановка/очистка.
-* `docker-image-inspect.json` содержит поле `.Size` (4,8 МБ — сжатый слой); для критерия
-  «<300 МБ» используем отображаемый `docker images` размер 20,6 МБ (несжатые слои).
+* `docker-image-inspect.json` содержит поле `.Size` (4,8 МБ — сжатый слой); для отчёта
+  об образе используется отображаемый `docker images` размер 20,6 МБ (несжатые слои).
 
 ## k8s/
 
@@ -76,7 +76,7 @@
 * `monitoring-summary.json`, `verify-monitoring.stdout.txt` — сводка проверки.
 * `grafana-rps-final.png`, `grafana-latency-final.png`, `grafana-anomalies-final.png` —
   PNG-рисунки (1280×486), сняты из Grafana; см. `screenshots.md`.
-* `preload/` — копия monitoring-артефактов до нагрузочного теста (2 реплики).
+* `preload/` — копия материалов monitoring до нагрузочного теста (2 реплики).
 
 ## loadtest/
 
@@ -106,11 +106,11 @@
 * `evidence/report/gost-check.txt` — проверка ГОСТ-оформления; `evidence/report/structure-check.txt`
   — структурная проверка файлов.
 
-## Ограничения доказательств
+## Ограничения материалов
 
 * Prometheus/Alertmanager без PV: после рестарта pod'ов история метрик и алертов теряется.
 * Рисунки Grafana получены из работающей Grafana; PNG имеют размер 1280×486.
 * В `docker-image-inspect.json` поле `.Size` отличается от `docker images` (сжатые слои);
-  для критерия размера используем `docker images` — 20,6 МБ.
+  размер образа по `docker images` — 20,6 МБ.
 * Kind/Minikube-путь в ходе этой работы не проверен; фактические материалы Kubernetes
   относятся к K3s v1.37.4+k3s1. См. `docs/platform-decision.md`.

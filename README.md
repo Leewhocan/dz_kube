@@ -5,18 +5,18 @@ rolling average (окно 50), детектирует аномалии z-score (
 метрики Prometheus и разворачивается в Kubernetes с HPA, NGINX Ingress, Redis,
 Prometheus, Grafana и Alertmanager.
 
-**Итоги (реальные прогоны, 19.12.2026):**
+**Основные результаты (прогоны 19.12.2026):**
 
-| Критерий | Результат | Доказательство |
+| Показатель | Результат | Материалы |
 |---|---|---|
-| Go-сервис ≥200–300 строк, ≥1000 RPS | 1 714 строк кода (без тестов), **1 854,79 RPS** в финальном 5-минутном тесте | `evidence/go/line-count.txt`, `evidence/loadtest/final-k8s/final_stats.csv` |
-| Точность прогноза >70%, FP <10% | accuracy **98,28%** (1−MAPE), FP **7,68%** | `evidence/go/synthetic-eval.json`, `evidence/go/go-test.txt` |
-| Kubernetes: Go 2 реплики, Redis Helm, HPA 70%/2–5, Ingress | развёрнуто; HPA **2 → 4 → 5** | `evidence/k8s/`, `evidence/loadtest/final-k8s/hpa-monitor.csv` |
-| Prometheus + Grafana + 3 дашборда + алерт | 3 дашборда, правило `HighAnomalyRate` **firing** | `evidence/monitoring/`, `evidence/loadtest/final-summary.md` |
-| Нагрузочный тест 5 минут, latency <50 мс | **556 410** запросов, 0 ошибок, p95 **16 мс**, p99 21 мс | `evidence/loadtest/final-k8s/final_stats.csv` |
-| Docker-образ <300 МБ | **20,6 МБ** (distroless, статический бинарник) | `evidence/docker/docker-images.txt` |
-| Отчёт, презентация, git, README | `report/report.docx` (+PDF) — 13 страниц по ГОСТ 7.32-2017, `report/slides.pptx`, README | `report/`, `docs/` |
-| Доказательства | исходники, YAML, логи, JSON, CSV, HTML, 3 PNG, скриншоты | `evidence/` |
+| Go-сервис | 1 714 строк кода (без тестов), **1 854,79 RPS** в финальном 5-минутном тесте | `evidence/go/line-count.txt`, `evidence/loadtest/final-k8s/final_stats.csv` |
+| Качество модели | accuracy **98,28%** (1−MAPE), FP **7,68%** | `evidence/go/synthetic-eval.json`, `evidence/go/go-test.txt` |
+| Kubernetes | Deployment 2 реплики, Redis Helm, HPA **2 → 4 → 5**, Ingress NGINX | `evidence/k8s/`, `evidence/loadtest/final-k8s/hpa-monitor.csv` |
+| Наблюдаемость | Prometheus, Grafana — 3 дашборда, правило `HighAnomalyRate` **firing** | `evidence/monitoring/`, `evidence/loadtest/final-summary.md` |
+| Нагрузочный тест | **556 410** запросов за 5 минут, 0 ошибок, p95 **16 мс**, p99 21 мс | `evidence/loadtest/final-k8s/final_stats.csv` |
+| Docker-образ | **20,6 МБ** (distroless, статический бинарник) | `evidence/docker/docker-images.txt` |
+| Документация | `report/report.docx` (+PDF) — 13 страниц по ГОСТ 7.32-2017, `report/slides.pptx`, README | `report/`, `docs/` |
+| Материалы | исходники, YAML, логи, JSON, CSV, HTML, 3 PNG | `evidence/` |
 
 > **Важно о среде.** Kind и Minikube не смогли запустить вложенный `docker` (прямой
 > `docker` при этом работал). Поэтому фактический кластер —
@@ -88,7 +88,7 @@ curl -s localhost:8080/metrics | grep -E '^(http_requests_total|request_duration
 * `anomaly_rate` — доля аномальных событий в текущем окне (0..1); `anomalies_total` —
   счётчик. Алерт использует `sum(rate(anomalies_total[1m])) * 60 > 5` — «>5 аномалий/мин»
   усреднённо за минуту, `for: 30s`.
-* Оценка качества (`go run ./cmd/eval` и тест): синтетический ряд 5000 точек (база 1000 RPS,
+* Качество модели (`go run ./cmd/eval` и тест): синтетический ряд 5000 точек (база 1000 RPS,
   медленная синусоида ±45, быстрая ±8, гауссов шум σ=18, без инъекций аномалий);
   accuracy = 100%·(1−MAPE), within10 = доля ошибок ≤10%, FP — доля ложных срабатываний
   детектора на «чистом» ряде после прогрева. Получено: **accuracy 98,28%**, within10 100%,
@@ -141,7 +141,7 @@ bitnami/redis, prometheus, grafana), `deploy/monitoring/` (дашборды и d
 * **Deployment go-service**: 2 реплики, rolling update `maxUnavailable=0`, probes `/healthz`
   (startup/readiness/liveness), requests 20m CPU / 64Mi, limits 500m / 256Mi,
   `GOMEMLIMIT=180MiB`, `GOMAXPROCS=2`, non-root/read-only/distroless, PDB `minAvailable=1`.
-  Requests CPU 20m выбраны осознанно: при цели HPA 70% это 14m на pod, поэтому нагрузка
+  Requests CPU 20m заданы небольшими: при цели HPA 70% это 14m на pod, поэтому нагрузка
   ~1,7–1,85 тыс. RPS доводит HPA до max=5 на однонодовом lab-кластере (в проде request
   нужно подбирать по профилю).
 * **Redis**: `bitnami/redis` 28.3.20, standalone, auth включён, пароль из Secret
@@ -150,7 +150,7 @@ bitnami/redis, prometheus, grafana), `deploy/monitoring/` (дашборды и d
   +2 pod/30s, scaleDown stabilization 300s.
 * **Ingress**: NGINX `ingressClassName: nginx`, пути `/ingest`, `/analyze`, `/metrics`,
   `/healthz`, `/readyz`; Service NodePort 30080→host 8080 (Kind) или проброс 8080→30080
-  (K3s). В проде `/metrics` стоит закрыть авторизацией/NetworkPolicy — в учебном задании
+  (K3s). В проде `/metrics` стоит закрыть авторизацией/NetworkPolicy — в этом стенде
   он намеренно опубликован.
 * **Metrics-server** 0.9.0 с `--kubelet-insecure-tls`; HPA получает CPU.
 * **Prometheus** 31.3.1 (Prometheus 3.17.0), Alertmanager subchart 0.35.1; scrape только
@@ -281,9 +281,9 @@ deploy/helm-values/     values для ingress-nginx, metrics-server, redis, prom
 deploy/monitoring/      3 JSON-дашборда и datasource
 loadtest/               locustfile.py, k8s-манифесты Locust, результаты локальных прогонов
 scripts/                PowerShell-скрипты запуска/развёртывания/тестов, node-скрипты проверок
-evidence/               все доказательства (go, docker, k8s, monitoring, loadtest, env)
+evidence/               все материалы (go, docker, k8s, monitoring, loadtest, env)
 report/                 отчёт по ГОСТ 7.32-2017 (DOCX/PDF), презентация (PPTX/PDF), assets
-docs/                   архитектура, методика нагрузочного теста, чек-лист, platform-decision
+docs/                   архитектура, методика нагрузочного теста, platform-decision
 tools/                  локальные toolchain-бинарники и кэши (в .gitignore, не коммитятся)
 ```
 
@@ -294,16 +294,15 @@ tools/                  локальные toolchain-бинарники и кэ�
   титульный лист, реферат, содержание, введение, три раздела, заключение, список источников
   и приложение. `report/report.md` — текстовая версия.
 * `report/slides.pptx` — 13 слайдов (16:9, заметки докладчика), `report/slides.pdf` — PDF-версия.
-* `docs/acceptance-checklist.md` — итоговый чек-лист по критериям с путями к доказательствам.
 * `docs/loadtest.md` — методика, калибровки, до/после, ограничения.
 * `docs/platform-decision.md` — почему K3s и как повторить на Kind/Minikube.
-* `evidence/env/environment.txt` — окружение; `evidence/README.md` — карта артефактов.
+* `evidence/env/environment.txt` — окружение; `evidence/README.md` — карта материалов.
 
 ## Ограничения
 
 * Однонодовый lab-кластер; HPA масштабирует pod'ы на одном узле.
 * Redis без persistence и Sentinel; Prometheus/Alertmanager без PV; Grafana без persistence.
-* Ingress без TLS; `/metrics` опубликован (учебное требование).
+* Ingress без TLS; `/metrics` опубликован (особенность стенда).
 * Пароли и dev-секреты лежат в `deploy/k8s/secrets.yaml` намеренно; это не продакшн.
 * Kind/Minikube-путь в этой среде не проверен; фактически проверен K3s-путь.
 * Нагрузочный профиль синтетический: 2% инъекций аномалий, чтобы проверить детектор и

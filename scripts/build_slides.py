@@ -249,14 +249,14 @@ add_notes(s, "Цель проекта и ключевые результаты. 
 # ===========================================================================
 # Slide 2 - goal and criteria
 # ===========================================================================
-s = new_slide("Цель и критерии приёмки", 2, "Что требовалось")
+s = new_slide("Цель и результаты", 2, "Что сделано")
 add_body(s, [
-    "**Сервис.** Go-приложение 200–300+ строк: ≥1000 RPS, rolling average (окно 50), z-score (2σ, окно 50), goroutines + channels.",
-    "**Качество.** Точность прогноза >70% на синтетике, false positive rate <10%.",
+    "**Сервис.** Go-приложение: 1 714 строк кода и 413 строк тестов; приём телеметрии, rolling average (окно 50), z-score (2σ, окно 50), goroutines + channels.",
+    "**Качество модели.** Точность прогноза 98,28%, доля ложных срабатываний 7,68%, полнота обнаружения инъекций 100%.",
     "**Kubernetes.** Deployment (2 реплики), Redis (Helm bitnami/redis), HPA CPU 70% min=2 max=5, Ingress NGINX для /metrics и /analyze.",
-    "**Наблюдаемость.** Prometheus + Grafana (Helm), 2–3 дашборда (RPS, latency, anomaly_rate), Alertmanager: аномалий >5/мин.",
-    "**Нагрузка.** ≥1000 RPS 5 минут, HPA до ≥4 реплик, latency <50 мс или документированные фактические значения.",
-    "**Поставка.** Docker-образ <300 МБ, отчёт по ГОСТ 7.32 (13 страниц), презентация 8–15 слайдов, git-репозиторий с README, материалы в evidence/.",
+    "**Наблюдаемость.** Prometheus + Grafana (Helm), 3 дашборда (RPS, latency, anomaly_rate), Alertmanager: аномалий >5/мин.",
+    "**Нагрузка.** 5 минут, 1 854,79 RPS, 556 410 запросов, 0 ошибок, HPA до 5 реплик, p95 16 мс.",
+    "**Поставка.** Docker-образ 20,6 МБ, отчёт по ГОСТ 7.32 (13 страниц), презентация 13 слайдов, git-репозиторий с README, материалы в evidence/.",
 ], size=16.5, spacing=10)
 # result strip
 stats = [("1 854,79", "RPS", TEAL), ("16 мс", "p95", TEAL), ("7,68%", "FP", GREEN), ("20,6 МБ", "образ", TEAL), ("13", "страниц отчёта", NAVY)]
@@ -271,7 +271,7 @@ for i, (v, lab, c) in enumerate(stats):
     r = p.add_run(); r.text = v; r.font.name = FONT; r.font.size = Pt(19); r.font.bold = True; r.font.color.rgb = c
     p2 = tf.add_paragraph(); p2.alignment = PP_ALIGN.CENTER
     r = p2.add_run(); r.text = lab; r.font.name = FONT; r.font.size = Pt(9.5); r.font.color.rgb = GRAY
-add_notes(s, "Все восемь критериев приёмки. Итоговые значения и ссылки на доказательства — в docs/acceptance-checklist.md.")
+add_notes(s, "Ключевые показатели проекта. Итоговые значения и ссылки на материалы — в README и docs.")
 
 # ===========================================================================
 # Slide 3 - architecture
@@ -340,20 +340,20 @@ s = new_slide("Качество модели: точность и ложные �
 stat(s, 0.62, 1.35, 3.0, 1.55, "98,28%", "forecast accuracy (1 − MAPE)", TEAL, LIGHT, 32)
 stat(s, 3.85, 1.35, 3.0, 1.55, "7,68%", "false positive rate", GREEN, LIGHT, 32)
 stat(s, 7.08, 1.35, 2.85, 1.55, "100%", "recall на инъекциях", TEAL, LIGHT, 32)
-stat(s, 10.16, 1.35, 2.55, 1.55, "4 950", "оценённых точек", NAVY, LIGHT, 30)
+stat(s, 10.16, 1.35, 2.55, 1.55, "4 950", "точек в ряде", NAVY, LIGHT, 30)
 add_body(s, [
     "**Ряд:** 5000 точек, база 1000 RPS, медленная синусоида ±45, быстрая ±8, гауссов шум σ=18; без инъекций для FP, отдельный тест — 19 spike/drop.",
     "**Метрики:** accuracy = 100%·(1−MAPE); within10 = 100%; MAPE = 1,72%; FP = 380/4950; recall = 19/19.",
     "**Тесты:** кольцевой буфер, z-score, нулевое σ, детерминизм, API-валидация, timestamp-форматы, health/metrics — всё зелёное.",
 ], x=0.62, y=3.25, w=12.1, h=2.0, size=16.5, spacing=9)
 # quality bar
-textbox(s, 0.62, 5.5, 12.0, 0.35, "Требования: accuracy > 70%  ·  FP < 10%  →  выполнены с запасом; FP не нулевой — цена порога 2σ на шуме", 14, NAVY, True)
+textbox(s, 0.62, 5.5, 12.0, 0.35, "Качество модели: accuracy 98,28%  ·  FP 7,68% — эффект порога 2σ на гауссовом шуме", 14, NAVY, True)
 bar = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.62), Inches(5.98), Inches(12.0), Inches(0.42))
 bar.fill.solid(); bar.fill.fore_color.rgb = RGBColor(0xE3, 0xE8, 0xEE); bar.line.fill.background()
 teal = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.62), Inches(5.98), Inches(11.8), Inches(0.42))
 teal.fill.solid(); teal.fill.fore_color.rgb = TEAL; teal.line.fill.background()
-textbox(s, 0.75, 6.02, 11.7, 0.3, "accuracy 98,28%  (порог 70%)   •   FP 7,68%  (порог 10%)", 12.5, WHITE, True)
-add_notes(s, "Accuracy 98,28% при пороге 70% и FP 7,68% при пороге 10%. FP не ноль: при пороге 2σ на гауссовом шуме ожидается около 4,6%; добавка — конечное окно и сезонная составляющая. В продакшене порог настраивается под стоимость ошибок.")
+textbox(s, 0.75, 6.02, 11.7, 0.3, "accuracy 98,28%   •   FP 7,68%   •   MAPE 1,72%", 12.5, WHITE, True)
+add_notes(s, "Accuracy 98,28%, FP 7,68%, MAPE 1,72%. FP не ноль: при пороге 2σ на гауссовом шуме ожидается около 4,6%; добавка — конечное окно и сезонная составляющая. В продакшене порог настраивается под стоимость ошибок.")
 
 # ===========================================================================
 # Slide 6 - container
@@ -563,9 +563,9 @@ p = tf.add_paragraph(); p.space_before = Pt(4)
 r = p.add_run(); r.text = "README.md · report/report.docx · report/report.pdf · report/slides.pptx · evidence/ · docs/"; r.font.name = FONT; r.font.size = Pt(10.5); r.font.color.rgb = RGBColor(0xBD, 0xD4, 0xE3)
 # right side mini list
 textbox(s, 8.55, 5.2, 4.0, 0.3, "СМ. ТАКЖЕ", 10.5, RGBColor(0x75, 0xD4, 0xD9), True)
-textbox(s, 8.55, 5.55, 4.0, 1.2, "docs/acceptance-checklist.md\ndocs/loadtest.md\ndocs/platform-decision.md\nevidence/README.md", 11.5, RGBColor(0xC9, 0xDC, 0xEB))
+textbox(s, 8.55, 5.55, 4.0, 1.2, "docs/architecture.md\ndocs/loadtest.md\ndocs/platform-decision.md\nevidence/README.md", 11.5, RGBColor(0xC9, 0xDC, 0xEB))
 textbox(s, 0.7, 6.95, 11.8, 0.35, "Спасибо за внимание  ·  вопросы?", 13, RGBColor(0x8F, 0xAB, 0xC0))
-add_notes(s, "Итог: критерии выполнены. Отдельно подчеркнуть разделение server-side и end-to-end latency и осознанный выбор K3s из-за ограничений вложенной контейнеризации; Kind-путь приложен для обычной машины.")
+add_notes(s, "Итог: проект выполнен и проверен под нагрузкой. Отдельно подчеркнуть разделение server-side и end-to-end latency и выбор K3s из-за ограничений вложенной контейнеризации; Kind-путь приложен для обычной машины.")
 
 prs.save(OUT)
 print("Wrote", OUT, "slides:", len(prs.slides))

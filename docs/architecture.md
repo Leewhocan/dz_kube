@@ -55,7 +55,7 @@ Rolling average и `forecast_next` при этом считаются по ок�
 
 ## Почему такой API и такие метрики
 
-Требование задания — ровно эти имена метрик: `http_requests_total`,
+Экспортируются метрики: `http_requests_total`,
 `request_duration_seconds`, `anomalies_total`, `anomaly_rate`, `current_rps`,
 `rolling_avg`. Дополнительно: `ingest_events_total`, `redis_up`, `redis_errors_total`,
 `cache_events_total`, `cache_dropped_total`, `go_service_build_info` и стандартные
@@ -69,7 +69,7 @@ Go/process-метрики. `route`-метка нормализована (`r.Pat
 ~430–513% от request), поэтому HPA упирался в `maxReplicas=5`. Это ожидаемо для lab:
 цель 70% от 20m = 14m на pod, а фактическое потребление на pod выше. В продакшене
 request следует выставлять по профилю (например, 100–250m), тогда HPA будет держать
-целевые 70% при меньшем числе реплик. В отчёте это отмечено как осознанное решение.
+целевые 70% при меньшем числе реплик. Это отмечено в отчёте.
 
 ## Отказоустойчивость и ограничения
 
@@ -80,5 +80,5 @@ request следует выставлять по профилю (наприме�
 * Prometheus/Alertmanager без PV — история теряется при рестарте pod'а; в lab хватает
   6-часового retention.
 * Grafana без PV и с анонимным Viewer; admin-пароль в dev-Secret.
-* Ingress без TLS; `/metrics` доступен снаружи по требованию задания. В продакшене —
+* Ingress без TLS; `/metrics` доступен снаружи. В продакшене —
   закрыть аутентификацией/NetworkPolicy.

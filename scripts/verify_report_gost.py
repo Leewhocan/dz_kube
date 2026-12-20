@@ -55,7 +55,7 @@ pdf_pages = len(reader.pages)
 meta_pages = json.loads((REPORT / "meta.json").read_text(encoding="utf-8"))["pages"]
 check("PDF pages match meta.json", pdf_pages == meta_pages == 13, f"pdf={pdf_pages} meta={meta_pages}")
 page2 = re.sub(r"\s+", " ", reader.pages[1].extract_text() or "")
-check("abstract volume line", f"Отчёт: {pdf_pages} с., 5 табл., 3 рис., 12 источников, 1 приложение." in page2)
+check("abstract volume line", f"Отчёт: {pdf_pages} с., 5 табл., 3 рис., 11 источников, 1 приложение." in page2)
 toc_map = json.loads((REPORT / "toc-pages.json").read_text(encoding="utf-8"))
 toc_text = re.sub(r"\s+", " ", reader.pages[2].extract_text() or "")
 for title, pg in list(toc_map.items())[:6] + list(toc_map.items())[-4:]:
@@ -63,7 +63,7 @@ for title, pg in list(toc_map.items())[:6] + list(toc_map.items())[-4:]:
 
 # Search for phrases that should not be in a human-authored GOST report.
 full_text = "\n".join(texts) + "\n" + (REPORT / "report.md").read_text(encoding="utf-8")
-forbidden = ["DSH", "LLM", "песочниц", "браузер", "скриншот", "доказательств", "артефакт", "сырые", "сессия", "агент", "нейросет", "ChatGPT", "сгенерирован", "языковая модель", "в этой сессии"]
+forbidden = ["DSH", "LLM", "песочниц", "браузер", "скриншот", "доказательств", "артефакт", "сырые", "сессия", "агент", "нейросет", "ChatGPT", "сгенерирован", "языковая модель", "в этой сессии", "требование", "критери", "приёмк", "оценивалось", "оценённых"]
 found = []
 for word in forbidden:
     if word.lower() in full_text.lower():

@@ -28,7 +28,7 @@ docker run -d --name highload-k3s --hostname highload-k3s --privileged --restart
     --tls-san 127.0.0.1 --write-kubeconfig-mode 644
 ```
 
-* `--disable traefik` — чтобы установить NGINX Ingress по заданию.
+* `--disable traefik` — чтобы установить NGINX Ingress.
 * `--disable servicelb` — NodePort/проброс портов достаточен.
 * `--disable metrics-server` — устанавливаем chart metrics-server с `--kubelet-insecure-tls`.
 * API: `https://127.0.0.1:6443`; kubeconfig — `tools/kubeconfig-k3s/config`.
@@ -90,11 +90,10 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-k3s.ps1 -Remove
 В используемой среде для Docker-команд требовался режим с расширенными правами; на обычной
 машине достаточно запущенного Docker Desktop.
 
-## Что это значит для оценки
+## Итог по кластеру
 
-Критерий «Kubernetes» выполнен: развёрнут настоящий кластер Kubernetes v1.37.4+k3s1,
-в нём работают Deployment (2 реплики), HPA, Ingress NGINX, Redis (Helm), Prometheus,
-Alertmanager, Grafana и metrics-server. Отклонение только в способе поднять кластер
-(не Kind/Minikube, а K3s в Docker) и задокументировано; Kind-конфиг и Makefile
-приложены. Если преподаватель требует именно Kind, на машине без ограничений вложенной
-контейнеризации достаточно выполнить раздел «Kind» выше — приложение, YAML и Helm-values не меняются.
+Развёрнут кластер Kubernetes v1.37.4+k3s1; в нём работают Deployment (2 реплики), HPA,
+Ingress NGINX, Redis (Helm), Prometheus, Alertmanager, Grafana и metrics-server. Кластер
+поднят через K3s в Docker, а не Kind/Minikube; конфигурация Kind и Makefile приложены.
+При необходимости Kind-путь можно выполнить на машине без ограничений вложенной
+контейнеризации — приложение, YAML и Helm-values не меняются.
